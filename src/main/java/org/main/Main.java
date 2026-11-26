@@ -17,6 +17,7 @@ import java.awt.*;
 public class Main {
 
     public static GameUI ui;
+    public static Server server;
 
     public static void main(String[] args){
         Input.start();

@@ -12,6 +12,7 @@ import org.game.server.client.RemoteServerConnection;
 import org.game.server.server.Server;
 import org.game.server.server.clientConnection.ServerClientConnection;
 import org.joml.Vector2f;
+import org.main.Main;
 
 import java.io.IOException;
 
@@ -61,6 +62,8 @@ public class ServerSelectorMenu extends GameMenu {
 
     private void join_server() {
         RemoteServerConnection server = new RemoteServerConnection();
+
+        Main.server = server;
 
         Client client = new Client(server);
 

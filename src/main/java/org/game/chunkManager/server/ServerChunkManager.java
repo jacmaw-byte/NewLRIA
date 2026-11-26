@@ -64,17 +64,7 @@ public class ServerChunkManager {
     }
 
     public ServerChunk request_chunk(Vector2i position){
-
-        if (chunks.containsKey(position)){
-            return chunks.get(position);
-        }
-        else {
-            ServerChunk chunk = new ServerChunk(position, this);
-
-            chunks.put(position, chunk);
-
-            return chunk;
-        }
+        return chunks.getOrDefault(position, null);
     }
 
     public CellID get_cell(int x, int y){

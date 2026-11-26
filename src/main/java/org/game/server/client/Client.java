@@ -15,15 +15,15 @@ import org.game.scheisseRenderer.mainRenderer.CellRenderer;
 import org.game.scheisseRenderer.mainRenderer.MainRenderer;
 import org.game.scheisseRenderer.multiplayer.OtherPlayerRenderer;
 import org.game.server.server.Server;
+import org.joml.Vector2i;
 import org.main.Main;
 
-import java.util.ArrayList;
-import java.util.Queue;
+import java.util.*;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.atomic.AtomicReference;
 
 public class Client {
-    private int id;
+    private UUID id;
     private volatile boolean connected;
     private Server server;
 
@@ -37,8 +37,10 @@ public class Client {
 
     // We need these to make sure that the data is processed on a different thread from the server
     private final AtomicReference<PlayerData> pending_player_data = new AtomicReference<>();
-    private final ArrayList<MultiplayerPlayerClientSide> last_players_received = new ArrayList<>();
+    private final Map<UUID, MultiplayerPlayerClientSide> other_players = new HashMap<>();
+    private final AtomicReference<ArrayList<MultiplayerPlayer>> pending_players = new AtomicReference<>();
 
+    private final HashSet<Vector2i> chunks_pending = new HashSet<>();
     private final Queue<ChunkData> pending_chunks = new ConcurrentLinkedQueue<>();
 
     public Client(Server server){
@@ -57,64 +59,76 @@ public class Client {
     private void poll_chunks(){
         while (chunk_manager.can_accept_chunk()) {
             ChunkData chunk = pending_chunks.poll();
-            if (chunk == null) break;
+            if (chunk == null)
+                break;
+
+            chunks_pending.remove(chunk.position());
             chunk_manager.receive_chunk(chunk);
         }
     }
 
     private void game_loop(){
-        if (connected){
+        try {
+            chunk_manager.reset_chunk_throttle();
             poll_chunks();
 
-            PlayerData correction = pending_player_data.getAndSet(null);
+            if (connected){
+                PlayerData correction = pending_player_data.getAndSet(null);
 
-            if (correction != null)
-                player.update(correction);
-
-
-            multiplayer_renderer.set_players(last_players_received);
+                if (correction != null)
+                    player.update(correction);
 
 
-            server.receive_inputs(id, player_controller.get_input());
+                multiplayer_renderer.set_players(other_players.values().stream().toList());
 
-            player.tick(player_controller.get_input(), Time.delta_time);
+                server.receive_inputs(id, player_controller.get_input());
 
-            Main.ui.update();
+                player.tick(player_controller.get_input(), Time.delta_time);
 
-            server.receive_player_data(id, player.get_data());
+                Main.ui.update();
 
-            player.get_camera().set_chunks_in_view();
-            chunk_manager.get_buffer_chunks();
+                server.receive_player_data(id, player.get_data());
+                apply_pending_players();
 
-            cell_renderer.render_cells();
+                player.get_camera().set_chunks_in_view();
+                chunk_manager.get_buffer_chunks();
 
-            player_renderer.draw();
-            multiplayer_renderer.draw();
+                cell_renderer.render_cells();
 
-            MainRenderer.get_instance().get_screen().draw(MainRenderer.get_instance().get_lighting_handler());
-            Main.ui.get_ui().draw_ui();
+                player_renderer.draw();
+                multiplayer_renderer.draw();
+                MainRenderer.get_instance().get_screen().draw(MainRenderer.get_instance().get_lighting_handler());
+                Main.ui.get_ui().draw_ui();
 
-            player.get_camera().clear_chunks_in_view();
-            chunk_manager.reset_chunk_throttle();
+                player.get_camera().clear_chunks_in_view();
+            }
+        } catch (Throwable t) {
+            t.printStackTrace();
+            throw t;
         }
+
     }
 
     public void start(){
         MainRenderer.get_instance().set_render_loop(this::game_loop);
     }
 
-    public void connect(int id) {
+    public void connect(UUID id) {
         connected = true;
         this.id = id;
     }
 
     public void server_tick() {
         server.receive_player_data(id, player.get_data());
+        chunk_manager.send_requests();
     }
 
     public void receive_chunk(ChunkData chunk){
         System.out.println("Adding chunk to pending queue x: " + chunk.position().x + " y: "  + chunk.position().y);
-        pending_chunks.add(chunk);
+        if (!chunks_pending.contains(chunk.position())){
+            chunks_pending.add(new Vector2i(chunk.position()));
+            pending_chunks.add(chunk);
+        }
     }
 
     public void receive_player_data(PlayerData data) {
@@ -122,31 +136,32 @@ public class Client {
     }
 
     public void receive_players(ArrayList<MultiplayerPlayer> received_players) {
-        for (MultiplayerPlayer other_player : received_players) {
-            // Find which player matches this one
-            boolean found = false;
-            for (MultiplayerPlayerClientSide current_other_player : last_players_received) {
-                if (other_player.uuid().equals(current_other_player.player.uuid())) {
-                    current_other_player.last_position.x = current_other_player.player.position().x;
-                    current_other_player.last_position.y = current_other_player.player.position().y;
-
-                    current_other_player.player = other_player;
-
-                    current_other_player.time_since_update = 0.0;
-
-
-
-                    found = true;
-                }
-            }
-
-            if (!found) {
-                last_players_received.add(new MultiplayerPlayerClientSide(other_player));
-            }
-        }
+        // copy
+        pending_players.set(new ArrayList<>(received_players));
     }
 
-    public int get_id(){ return id; }
+    private void apply_pending_players() {
+        ArrayList<MultiplayerPlayer> received = pending_players.getAndSet(null);
+        if (received == null) return;
+
+        Set<UUID> active_players = new HashSet<>();
+        for (MultiplayerPlayer other_player : received) {
+            UUID uuid = other_player.uuid();
+            active_players.add(uuid);
+
+            MultiplayerPlayerClientSide existing = other_players.get(uuid);
+            if (existing != null) {
+                existing.last_position.set(existing.player.position());
+                existing.player = other_player;
+                existing.time_since_update = 0;
+            } else {
+                other_players.put(uuid, new MultiplayerPlayerClientSide(other_player));
+            }
+        }
+        other_players.keySet().retainAll(active_players);
+    }
+
+    public UUID get_id(){ return id; }
     public ClientPlayer get_player() { return player; }
     public Server get_server() { return server; }
     public ClientChunkManager get_chunk_manager() { return chunk_manager; }

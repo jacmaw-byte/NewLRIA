@@ -1,6 +1,7 @@
 package org.game.player.server.inventory.items;
 
 import org.game.cell.Cell;
+import org.game.cell.CellID;
 import org.game.cell.Cells;
 import org.game.player.server.inventory.Item;
 import org.game.scheisseRenderer.image.Texture;
@@ -30,6 +31,11 @@ public class DirtItem implements Item {
     @Override
     public boolean is_item() {
         return false;
+    }
+
+    @Override
+    public CellID get_id() {
+        return CellID.DIRT;
     }
 
     @Override

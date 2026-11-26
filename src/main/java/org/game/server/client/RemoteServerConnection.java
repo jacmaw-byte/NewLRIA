@@ -14,6 +14,7 @@ import org.joml.Vector2i;
 import java.io.*;
 import java.net.Socket;
 import java.util.ArrayList;
+import java.util.UUID;
 
 public class RemoteServerConnection implements Server {
     private int port;
@@ -89,7 +90,7 @@ public class RemoteServerConnection implements Server {
             client.receive_chunk(chunkData);
         }
 
-        else if (message instanceof ConnectMessage(int id)) {
+        else if (message instanceof ConnectMessage(UUID id)) {
             client.connect(id);
         }
 
@@ -113,17 +114,17 @@ public class RemoteServerConnection implements Server {
     }
 
     @Override
-    public void receive_inputs(int client_id, PlayerInput input) {
+    public void receive_inputs(UUID client_id, PlayerInput input) {
         send(new PlayerInputMessage(client_id, input));
     }
 
     @Override
-    public void request_chunk(int client_id, Vector2i position) {
+    public void request_chunk(UUID client_id, Vector2i position) {
         send(new ChunkRequestMessage(new ChunkRequest(client_id, position)));
     }
 
     @Override
-    public void receive_player_data(int client_id, PlayerData data) {
+    public void receive_player_data(UUID client_id, PlayerData data) {
         send(new PlayerDataRequestMessage(new PlayerDataRequest(client_id, data)));
     }
 

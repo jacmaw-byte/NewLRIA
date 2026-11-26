@@ -34,7 +34,7 @@ public class GameHUD extends GameMenu{
         frame_stats.update(1 / Time.delta_time);
 
         if (frame_time_counter > frame_log_rate) {
-            fps_counter.set_text("1% lows: " + frame_stats.get_1_percent_low().intValue());
+            fps_counter.set_text("1% lows: " + ((frame_stats.get_1_percent_low() != null) ? frame_stats.get_1_percent_low().intValue() : 0));
             frame_time_counter = 0.0;
         }
     }

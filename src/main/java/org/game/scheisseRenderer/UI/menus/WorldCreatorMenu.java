@@ -71,6 +71,7 @@ public class WorldCreatorMenu extends GameMenu{
             String seed = seed_text_container.get_data().get_value();
 
             HostServer server = new HostServer(seed);
+            Main.server = server;
             server.start();
 
             Client game_client = new Client(server);

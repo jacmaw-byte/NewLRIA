@@ -7,13 +7,14 @@ import org.game.player.common.PlayerInput;
 import org.game.player.server.ServerPlayer;
 
 import java.util.ArrayList;
+import java.util.UUID;
 
 public interface ServerClientConnection {
     PlayerInput get_last_received_input();
     void set_last_received_input(PlayerInput input);
     ServerPlayer get_player();
 
-    void connect(int id);
+    void connect(UUID id);
     void update_tick();
 
     void receive_chunk(ChunkData chunk);

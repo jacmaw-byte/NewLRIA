@@ -117,7 +117,7 @@ public class RemoteClientConnection implements ServerClientConnection {
     }
 
     @Override
-    public void connect(int id) {
+    public void connect(UUID id) {
         send(new ConnectMessage(id));
     }
 
