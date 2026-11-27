@@ -13,6 +13,8 @@ public class RemoteConnectionsHandler {
 
     private HostServer server;
 
+    private Thread connection_thread;
+
     public RemoteConnectionsHandler(int port, HostServer server) throws IOException {
         this.port = port;
         this.server = server;
@@ -21,7 +23,7 @@ public class RemoteConnectionsHandler {
     }
 
     public void start() {
-        Thread connection_thread = new Thread(() -> {
+        connection_thread = new Thread(() -> {
             while (running) {
                 try{
                     Socket socket = server_socket.accept();
@@ -49,5 +51,23 @@ public class RemoteConnectionsHandler {
         });
 
         connection_thread.start();
+    }
+
+    public void stop() {
+
+        try {
+            server_socket.close();
+            running = false;
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+
+        if (connection_thread != null && connection_thread != Thread.currentThread()) {
+            try {
+                connection_thread.join();
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        }
     }
 }

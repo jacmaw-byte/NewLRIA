@@ -31,24 +31,14 @@ public class RemoteServerConnection implements Server {
         this.port = port;
         this.client = client;
 
-        System.out.println("Started connection");
-
         socket = new Socket(ip, port);
-
-        System.out.println("Opened socket");
 
         output = new ObjectOutputStream(socket.getOutputStream());
         output.flush();
 
-        System.out.println("Opened output");
-
         input = new ObjectInputStream(socket.getInputStream());
 
-        System.out.println("Opened input");
-
         start();
-
-        System.out.println("Started ");
     }
 
     public void start() {
@@ -96,10 +86,11 @@ public class RemoteServerConnection implements Server {
 
         else if (message instanceof PlayerDataCorrectionMessage(PlayerData data)) {
             client.receive_player_data(data);
-            System.out.println("Corrected player data");
         }
 
-
+        else if (message instanceof DisconnectMessage) {
+            client.disconnect();
+        }
     }
 
     public synchronized void send(Object message) {
@@ -132,6 +123,8 @@ public class RemoteServerConnection implements Server {
     public void stop() {
         try {
             socket.close();
+            output.close();
+            input.close();
         } catch (IOException ignored) {
         }
     }

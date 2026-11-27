@@ -25,9 +25,9 @@ public class ServerChunkManager {
     public ServerChunkManager(HostServer server){
         chunks = new HashMap<>();
         render_distance_dimensions = new Vector2i(
-                (int)Math.ceil(GRID_WIDTH / (float)CHUNK_SIZE),
-                (int)Math.ceil(GRID_HEIGHT / (float)CHUNK_SIZE)
-        );
+                (int)Math.ceil(GRID_WIDTH / (float)CHUNK_SIZE) + 1,
+                (int)Math.ceil(GRID_HEIGHT / (float)CHUNK_SIZE) + 1
+        ); // Add padding so that remote player's don't see a seam in the chunk generation
 
         this.server = server;
     }

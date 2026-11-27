@@ -9,54 +9,37 @@ import org.game.server.server.HostServer;
 import org.joml.Vector2f;
 import org.main.Main;
 
-public class WorldCreatorMenu extends GameMenu{
-    private UI_Button create_world_button;
-    private UI_TextLabel seed_text_label;
-
-    private OutputContainer<StringWrapper> seed_text_container;
-    private OutputContainer<StringWrapper> world_name_container;
-
-    private UI_TextInputField<StringWrapper> seed_text_field;
-    private UI_TextInputField<StringWrapper> world_name_text_field;
+public class WorldCreatorMenu extends GameMenu {
+    private final OutputContainer<StringWrapper> seed_text_container;
+    private final OutputContainer<StringWrapper> world_name_container;
 
     public WorldCreatorMenu(GameUI game_ui) {
-        this.game_ui = game_ui;
+        super(game_ui);
 
         menu = new UI_Menu("world creator", new Vector2f(), false);
-        create_world_button = new UI_Button(
+
+        float cx = (float) Constants.SCR_WIDTH / 2;
+
+        UI_Button create_world_button = new UI_Button(
                 "create",
-                new Vector2f((float) Constants.SCR_WIDTH / 2 - 150, 100f),
+                new Vector2f(cx - 150, 100f),
                 new Vector2f(300f, 50f),
                 "Create World",
                 this::create_world
         );
 
-        seed_text_label = new UI_TextLabel(
-            "seed",
-                new Vector2f((float) Constants.SCR_WIDTH / 2 - 150, 517.5f),
-                32,
-                "Seed:"
-        );
+        UI_TextLabel seed_text_label = new UI_TextLabel(
+                "seed", new Vector2f(cx - 150, 517.5f), 32, "Seed:");
 
         seed_text_container = new OutputContainer<>(StringWrapper::from_string);
-        seed_text_field = new UI_TextInputField<>(
-                "seed",
-                new Vector2f((float) Constants.SCR_WIDTH / 2, 500f),
-                new Vector2f(400f, 50f),
-                "",
-                seed_text_container,
-                3
-        );
+        UI_TextInputField<StringWrapper> seed_text_field = new UI_TextInputField<>(
+                "seed", new Vector2f(cx, 500f), new Vector2f(400f, 50f),
+                "", seed_text_container, 3);
 
         world_name_container = new OutputContainer<>(StringWrapper::from_string);
-        world_name_text_field = new UI_TextInputField<>(
-                "world name",
-                new Vector2f((float) Constants.SCR_WIDTH / 2, 500f + 60),
-                new Vector2f(400f, 50f),
-                "New World",
-                world_name_container,
-                10
-        );
+        UI_TextInputField<StringWrapper> world_name_text_field = new UI_TextInputField<>(
+                "world name", new Vector2f(cx, 560f), new Vector2f(400f, 50f),
+                "New World", world_name_container, 10);
 
         menu.add_element(create_world_button);
         menu.add_element(seed_text_field);
@@ -66,21 +49,17 @@ public class WorldCreatorMenu extends GameMenu{
         game_ui.get_ui().add_menu(menu);
     }
 
-    public void create_world() {
-        if (!GameMenu.switched){
-            String seed = seed_text_container.get_data().get_value();
+    private void create_world() {
+        String seed = seed_text_container.get_data().get_value();
 
-            HostServer server = new HostServer(seed);
-            Main.server = server;
-            server.start();
+        HostServer server = new HostServer(seed);
+        server.start();
 
-            Client game_client = new Client(server);
+        Client game_client = new Client(server);
+        Main.client = game_client;
+        server.create_host_client(game_client);
 
-            server.create_host_client(game_client);
-
-            switch_menu(game_ui.hud);
-
-            game_client.start();
-        }
+        game_ui.open_root(MenuType.HUD);
+        game_client.start();
     }
 }

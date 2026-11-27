@@ -79,10 +79,6 @@ public class Input {
     }
 
     private static void process_input(long window, int key, int scancode, int action, int mods){
-        if (key == GLFW_KEY_ESCAPE && action == GLFW_RELEASE)
-            // Can't integrate this into the input system because it has parameters
-            // so it's hard coded
-            glfwSetWindowShouldClose(window, true);
 
         for (InputPair pair : input_press_map){
             if (key == pair.code().key_code() && pair.code().condition() == InputCondition.PRESS && action == GLFW_PRESS)

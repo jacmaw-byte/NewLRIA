@@ -54,6 +54,10 @@ public class HostServer implements Server, Runnable {
 
     // ---- Client connection ----
 
+    public void disconnect_client(UUID id) {
+        clients.remove(id);
+    }
+
     public void connect_remote_client(RemoteClientConnection client_connection) {
         pending_clients.add(client_connection);
     }
@@ -124,16 +128,37 @@ public class HostServer implements Server, Runnable {
     }
 
     @Override
-    public void stop() {
+    public synchronized void stop() {
+        if (!running) return;
+
+        // 1. Stop accepting new connections
+        remote_connections_handler.stop();
+
+        // 2. Stop the server loop
         running = false;
 
-        if (server_thread != null) {
+        // 3. Wait for the server thread to finish
+        if (server_thread != null && server_thread != Thread.currentThread()) {
             try {
                 server_thread.join();
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
             }
         }
+
+        // 4. Disconnect all connected clients
+        for (ServerClientConnection connection : clients.values()) {
+            connection.disconnect();
+        }
+
+        // 5. Disconnect clients that were waiting to be processed
+        ServerClientConnection pending;
+        while ((pending = pending_clients.poll()) != null) {
+            pending.disconnect();
+        }
+
+        // 6. Clear references
+        clients.clear();
     }
 
     public PlayerData get_player_data(UUID client_id) {

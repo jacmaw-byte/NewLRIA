@@ -10,6 +10,7 @@ import org.game.player.client.PlayerRenderer;
 import org.game.player.common.MultiplayerPlayer;
 import org.game.player.common.MultiplayerPlayerClientSide;
 import org.game.player.common.PlayerData;
+import org.game.scheisseRenderer.UI.menus.MenuType;
 import org.game.scheisseRenderer.image.SpriteCPU;
 import org.game.scheisseRenderer.mainRenderer.CellRenderer;
 import org.game.scheisseRenderer.mainRenderer.MainRenderer;
@@ -24,7 +25,8 @@ import java.util.concurrent.atomic.AtomicReference;
 
 public class Client {
     private UUID id;
-    private volatile boolean connected;
+    private volatile boolean connected = false;
+    private volatile boolean destroyed = false;
     private Server server;
 
     private ClientPlayer player;
@@ -68,6 +70,7 @@ public class Client {
     }
 
     private void game_loop(){
+        if (destroyed) return;
         try {
             chunk_manager.reset_chunk_throttle();
             poll_chunks();
@@ -159,6 +162,41 @@ public class Client {
             }
         }
         other_players.keySet().retainAll(active_players);
+    }
+
+    public void destroy() {
+        if (destroyed) return;
+
+        // Destroy player resources
+        player.destroy();
+
+        // Clear pending data
+        pending_player_data.set(null);
+        pending_players.set(null);
+        pending_chunks.clear();
+        chunks_pending.clear();
+
+        // Clear multiplayer players
+        other_players.clear();
+
+        // Stop rendering this client
+        MainRenderer.get_instance().set_render_loop(Main::ui_render_loop);
+        Main.client = null;
+
+        destroyed = true;
+
+        Main.ui.open_root(MenuType.START);
+    }
+
+    public void disconnect() {
+        if (!connected) return;
+
+        connected = false;
+
+        // Stop the server / networking
+        server.stop();
+
+        destroy();
     }
 
     public UUID get_id(){ return id; }

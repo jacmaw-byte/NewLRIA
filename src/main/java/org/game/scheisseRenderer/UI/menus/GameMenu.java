@@ -3,16 +3,20 @@ package org.game.scheisseRenderer.UI.menus;
 import org.game.scheisseRenderer.UI.UI_Menu;
 
 public abstract class GameMenu {
+    protected final GameUI game_ui;
     protected UI_Menu menu;
-    protected GameUI game_ui;
-    public static boolean switched;
 
-    public void switch_menu(GameMenu switched) {
-        if (!GameMenu.switched) {
-            set_active(false);
-            switched.set_active(true);
-            GameMenu.switched = true;
-        }
+    protected GameMenu(GameUI game_ui) {
+        this.game_ui = game_ui;
+    }
+
+    public void awake() {}
+    public void update() {}
+    public void on_open() {}
+
+    /** Escape pressed while this menu is showing. Override to change the behaviour. */
+    public void on_back_pressed() {
+        game_ui.back();
     }
 
     public void set_active(boolean active) { menu.set_active(active); }

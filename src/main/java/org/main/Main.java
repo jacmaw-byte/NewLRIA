@@ -17,7 +17,7 @@ import java.awt.*;
 public class Main {
 
     public static GameUI ui;
-    public static Server server;
+    public static Client client;
 
     public static void main(String[] args){
         Input.start();
@@ -26,11 +26,13 @@ public class Main {
 
         ui = new GameUI();
 
-        MainRenderer.get_instance().set_render_loop(() -> {
-            ui.update();
-            ui.get_ui().draw_ui();
-        });
+        MainRenderer.get_instance().set_render_loop(Main::ui_render_loop);
 
         MainRenderer.get_instance().start_render_loop();
+    }
+
+    public static void ui_render_loop() {
+        ui.update();
+        ui.get_ui().draw_ui();
     }
 }

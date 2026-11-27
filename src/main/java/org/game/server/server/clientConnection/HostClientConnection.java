@@ -32,6 +32,11 @@ public class HostClientConnection implements ServerClientConnection {
     }
 
     @Override
+    public void disconnect() {
+        client.destroy();
+    }
+
+    @Override
     public void receive_chunk(ChunkData chunk) { client.receive_chunk(chunk); }
 
     @Override

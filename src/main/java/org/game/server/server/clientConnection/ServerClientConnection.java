@@ -15,6 +15,7 @@ public interface ServerClientConnection {
     ServerPlayer get_player();
 
     void connect(UUID id);
+    void disconnect();
     void update_tick();
 
     void receive_chunk(ChunkData chunk);

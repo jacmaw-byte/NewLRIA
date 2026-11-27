@@ -108,8 +108,12 @@ public class MainRenderer {
         glfwSetErrorCallback(null).free();
 
         // Terminate the Server
-        if (Main.server != null)
-            Main.server.stop();
+        if (Main.client != null)
+            Main.client.disconnect();
+    }
+
+    public void quit_game() {
+        glfwSetWindowShouldClose(window, true);
     }
 
     public static MainRenderer get_instance(){
@@ -119,6 +123,7 @@ public class MainRenderer {
 
         return instance;
     }
+
     public long get_window(){
         return window;
     }

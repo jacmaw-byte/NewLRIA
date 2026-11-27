@@ -15,6 +15,7 @@ import java.io.*;
 import java.net.Socket;
 import java.util.ArrayList;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 public class RemoteClientConnection implements ServerClientConnection {
 
@@ -26,12 +27,14 @@ public class RemoteClientConnection implements ServerClientConnection {
     private final ServerPlayer player;
     private final HostServer server;
 
+    private final AtomicBoolean disconnected = new AtomicBoolean(false);
     public RemoteClientConnection(Socket socket, HostServer server)
             throws IOException {
 
         this.socket = socket;
         this.server = server;
 
+        socket.setSoTimeout(10_000);
         player = new ServerPlayer(UUID.randomUUID());
 
         last_received_input = new PlayerInput(
@@ -64,10 +67,12 @@ public class RemoteClientConnection implements ServerClientConnection {
                 handleMessage(message);
             }
 
+        } catch (EOFException e) {
+            System.out.println("Client " + player.get_uuid() + " disconnected.");
         } catch (IOException | ClassNotFoundException e) {
-            System.out.println("Connection lost while receiving messages:");
-            e.printStackTrace();
-            close();
+            System.out.println("Connection lost: " + e.getMessage());
+        } finally {
+            disconnect();
         }
     }
 
@@ -86,18 +91,19 @@ public class RemoteClientConnection implements ServerClientConnection {
             server.receive_player_data(request.client_id(), request.data());
             //System.out.println("Player data received");
         }
+
     }
 
     // Send an object to the client
     private synchronized void send(Object message) {
-
+        if (disconnected.get()) return;
         try {
             output.writeObject(message);
             output.flush();
             output.reset();
 
         } catch (IOException e) {
-            close();
+            disconnect();
         }
     }
 
@@ -122,6 +128,20 @@ public class RemoteClientConnection implements ServerClientConnection {
     }
 
     @Override
+    public void disconnect() {
+        if (!disconnected.compareAndSet(false, true)) return; // already handled
+
+        try {
+            output.writeObject(new DisconnectMessage());
+            output.flush();
+        } catch (IOException ignored) {}
+
+        try { socket.close(); } catch (IOException ignored) {}
+
+        server.disconnect_client(player.get_uuid());
+    }
+
+    @Override
     public void receive_chunk(ChunkData chunk) {
         System.out.println("Server sending chunk");
         send(new ChunkMessage(chunk));
@@ -140,13 +160,5 @@ public class RemoteClientConnection implements ServerClientConnection {
     @Override
     public void receive_other_players(ArrayList<MultiplayerPlayer> players) {
         send(new OtherPlayersMessage(players));
-    }
-
-    public void close() {
-
-        try {
-            socket.close();
-        } catch (IOException ignored) {
-        }
     }
 }
