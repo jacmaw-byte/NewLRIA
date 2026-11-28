@@ -6,5 +6,5 @@ public enum MenuType {
     WORLD_CREATOR,
     SERVER_SELECTOR,
     HUD,
-    MAIN
+    MAIN,
 }

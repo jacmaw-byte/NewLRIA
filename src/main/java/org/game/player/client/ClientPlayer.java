@@ -3,6 +3,7 @@ package org.game.player.client;
 import org.game.player.common.PlayerCollider;
 import org.game.player.common.PlayerData;
 import org.game.player.common.PlayerInput;
+import org.game.player.common.inventory.Inventory;
 import org.game.scheisseRenderer.image.SpriteCPU;
 import org.game.chunkManager.client.ClientChunkManager;
 import org.joml.Vector2f;
@@ -26,6 +27,8 @@ public class ClientPlayer {
 
     private boolean in_god_mode = false;
 
+    private Inventory inventory;
+
     public ClientPlayer(ClientChunkManager chunk_manager) {
 
         position = new Vector2f(0, 300);
@@ -38,6 +41,8 @@ public class ClientPlayer {
         ).slice();
 
         collider = new PlayerCollider(new ClientTerrainView(chunk_manager));
+
+        inventory = new Inventory();
     }
 
     private boolean terrain_ready(float dx, float dy) {
@@ -121,9 +126,13 @@ public class ClientPlayer {
         );
     }
 
-    public void update(PlayerData new_data) {
+    public void correct(PlayerData new_data) {
         position.set(new_data.x(), new_data.y());
         velocity.zero();
+    }
+
+    public void update() {
+        inventory.update();
     }
 
     public void destroy() {
@@ -149,4 +158,6 @@ public class ClientPlayer {
     public void set_god_mode(boolean enabled) {
         in_god_mode = enabled;
     }
+
+    public Inventory get_inventory() { return inventory; };
 }

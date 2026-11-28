@@ -1,4 +1,4 @@
-package org.game.player.server.inventory;
+package org.game.player.common.inventory;
 
 import org.game.cell.CellID;
 import org.game.scheisseRenderer.image.Sprite;

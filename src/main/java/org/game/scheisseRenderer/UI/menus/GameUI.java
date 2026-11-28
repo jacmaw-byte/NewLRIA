@@ -3,6 +3,7 @@ package org.game.scheisseRenderer.UI.menus;
 import org.game.input.Input;
 import org.game.input.InputCondition;
 import org.game.scheisseRenderer.UI.UI;
+import org.game.server.client.Client;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayDeque;
@@ -90,5 +91,11 @@ public class GameUI {
         GameMenu menu = menus.get(type);
         menu.set_active(true);
         menu.on_open();
+    }
+
+    public void upon_client_connection(Client client) {
+        for (var menu : menus.values()) {
+            menu.upon_client_connection(client);
+        }
     }
 }

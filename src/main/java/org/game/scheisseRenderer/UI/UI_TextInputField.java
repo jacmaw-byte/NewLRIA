@@ -114,8 +114,6 @@ public class UI_TextInputField<T extends OutputTypes> extends UI_Element {
                 text.backspace();
 
         }
-
-
         output.set_data_from_string(text.get_text());
     }
 }

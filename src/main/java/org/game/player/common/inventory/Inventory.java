@@ -1,8 +1,7 @@
-package org.game.player.server.inventory;
+package org.game.player.common.inventory;
 
 import org.game.input.Input;
-import org.game.player.server.inventory.items.DirtItem;
-import org.game.scheisseRenderer.UI.UI;
+import org.game.player.common.inventory.items.DirtItem;
 import org.game.scheisseRenderer.UI.UI_Inventory;
 import org.joml.Vector2f;
 import org.joml.Vector2i;
@@ -22,15 +21,6 @@ public class Inventory {
         items = new Item[slot_dimensions.x * slot_dimensions.y + hotbar_length];
 
         add_item_to_hotbar(0, new DirtItem());
-
-        ui_inventory = new UI_Inventory(
-                "inventory",
-                this,
-                new Vector2f(100, 100),
-                60
-        );
-
-        //UI.get_menu("main").add_element(ui_inventory);
     }
 
     public void update(){

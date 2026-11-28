@@ -1,82 +1,63 @@
 package org.game.scheisseRenderer.UI;
 
-import org.game.player.server.inventory.Inventory;
-import org.game.player.server.inventory.Item;
+import org.game.player.common.inventory.Inventory;
+import org.game.player.common.inventory.Item;
 import org.game.scheisseRenderer.image.Sprite;
-
-import java.util.ArrayList;
-import java.util.List;
-
 import org.joml.Vector2f;
 import org.joml.Vector2i;
 
 public class UI_Inventory extends UI_Element {
-    private List<Sprite> slot_sprites;
-    private Sprite selector;
+    private static final Vector2i SLOT_ATLAS_POSITION = new Vector2i(0, 0);
+    private static final Vector2i SELECTOR_ATLAS_POSITION = new Vector2i(1, 0);
 
-    private Inventory inventory;
+    private final Inventory inventory;
+    private final int slot_size;
 
-    int slot_size;
-    public UI_Inventory(String name, Inventory inventory, Vector2f position, int slot_size){
-        set_position(position);
-        this.slot_size = slot_size;
+    // One slot sprite is reused for every slot and moved on each draw
+    private final Sprite slot_sprite;
+    private final Sprite selector_sprite;
+
+    public UI_Inventory(String name, Inventory inventory, Vector2f position, int slot_size) {
+        this.name = name;
         this.inventory = inventory;
+        this.slot_size = slot_size;
 
-        slot_sprites = new ArrayList<>();
+        set_position(position);
+        dimensions = new Vector2f(slot_size * inventory.hotbar_length, slot_size);
 
         Vector2f slot_dimensions = new Vector2f(slot_size, slot_size);
 
-        Vector2i slot_atlas_position = new Vector2i(0, 0);
-        Vector2i selector_atlas_position = new Vector2i(1, 0);
-
-        for (int i = 0; i < inventory.hotbar_length; i++) {
-
-            Vector2f slot_position = new Vector2f(slot_size * i + position.x, position.y);
-
-            Sprite slot = new Sprite(
-                    slot_position,
-                    slot_dimensions,
-                    UI.ui_atlas,
-                    slot_atlas_position
-            );
-
-            slot_sprites.add(slot);
-        }
-
-        selector = new Sprite(new Vector2f(), slot_dimensions, UI.ui_atlas, selector_atlas_position);
+        slot_sprite = new Sprite(new Vector2f(), slot_dimensions, UI.ui_atlas, SLOT_ATLAS_POSITION);
+        selector_sprite = new Sprite(new Vector2f(), slot_dimensions, UI.ui_atlas, SELECTOR_ATLAS_POSITION);
     }
 
     @Override
     public void draw() {
-        int i = 0;
+        // Everything is placed relative to the screen position, so moving the
+        // element (or any of its parents) moves the whole hotbar with it
+        Vector2f origin = get_screen_position();
 
-        Vector2f screen_position = get_screen_position();
+        for (int i = 0; i < inventory.hotbar_length; i++) {
+            float slot_x = origin.x + slot_size * i;
 
-        for (Sprite sprite : slot_sprites){
-            sprite.draw();
+            slot_sprite.get_transform().set_position(new Vector2f(slot_x, origin.y));
+            slot_sprite.draw();
 
             Item item = inventory.get_item_from_hotbar(i);
-            if (item != null){
-                Sprite item_sprite = item.get_sprite();
-                // Move the item to be in the slot
-                item_sprite.get_transform().set_position(
-                        new Vector2f(slot_size * i + screen_position.x + 10, screen_position.y + 10
-                ));
+            if (item == null) continue;
 
-                item_sprite.draw();
-            }
+            Sprite item_sprite = item.get_sprite();
+            float item_padding = (slot_size - item_sprite.get_transform().get_scale().x) / 2.0f;
 
-            i++;
+            item_sprite.get_transform().set_position(
+                    new Vector2f(slot_x + item_padding, origin.y + item_padding)
+            );
+            item_sprite.draw();
         }
 
-        // Move the selector to be to its slot
-        selector.get_transform().set_position(new Vector2f(slot_size * inventory.selected_slot + screen_position.x, screen_position.y));
-
-        selector.draw();
-    }
-
-    @Override
-    public void update() {
-
+        selector_sprite.get_transform().set_position(
+                new Vector2f(origin.x + slot_size * inventory.selected_slot, origin.y)
+        );
+        selector_sprite.draw();
     }
 }

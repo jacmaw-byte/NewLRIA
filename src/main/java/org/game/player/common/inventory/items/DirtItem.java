@@ -1,9 +1,9 @@
-package org.game.player.server.inventory.items;
+package org.game.player.common.inventory.items;
 
 import org.game.cell.Cell;
 import org.game.cell.CellID;
 import org.game.cell.Cells;
-import org.game.player.server.inventory.Item;
+import org.game.player.common.inventory.Item;
 import org.game.scheisseRenderer.image.Texture;
 import org.game.scheisseRenderer.image.Sprite;
 import org.joml.Vector2f;
