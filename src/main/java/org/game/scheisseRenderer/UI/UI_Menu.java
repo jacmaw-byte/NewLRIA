@@ -3,6 +3,7 @@ package org.game.scheisseRenderer.UI;
 import org.game.scheisseRenderer.image.SpriteAtlas;
 import org.joml.Vector2f;
 
+import java.text.DecimalFormat;
 import java.util.List;
 
 public class UI_Menu {
