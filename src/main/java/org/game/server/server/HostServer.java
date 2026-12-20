@@ -1,6 +1,8 @@
 package org.game.server.server;
 
+import org.game.chunkManager.server.ServerChunk;
 import org.game.chunkManager.server.ServerChunkManager;
+import org.game.chunkManager.server.structureManager.StructureManager;
 import org.game.player.common.PlayerData;
 import org.game.player.common.PlayerInput;
 import org.game.player.common.PlayerValidator;
@@ -25,9 +27,10 @@ public class HostServer implements Server, Runnable {
     private final HashMap<UUID, ServerClientConnection> clients = new HashMap<>();
     private final Queue<ServerClientConnection> pending_clients = new ConcurrentLinkedQueue<>();
 
-    private final ServerChunkManager chunk_manager = new ServerChunkManager(this);
-    private final ServerRequestManager request_manager = new ServerRequestManager(clients, chunk_manager);
-    private final PlayerSynchroniser player_synchroniser = new PlayerSynchroniser(clients, chunk_manager);
+    private ServerChunkManager chunk_manager;
+    private ServerRequestManager request_manager;
+    private PlayerSynchroniser player_synchroniser;
+    private StructureManager structure_manager;
 
     private NoiseManager noise_manager;
     private RemoteConnectionsHandler remote_connections_handler;
@@ -42,6 +45,11 @@ public class HostServer implements Server, Runnable {
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
+
+        chunk_manager = new ServerChunkManager(this);
+        request_manager = new ServerRequestManager(clients, chunk_manager);
+        player_synchroniser = new PlayerSynchroniser(clients, chunk_manager);
+        structure_manager = new StructureManager(chunk_manager);
     }
 
     public void start() {
@@ -50,6 +58,8 @@ public class HostServer implements Server, Runnable {
 
         server_thread = new Thread(this, "HostServer");
         server_thread.start();
+
+        structure_manager.generate_tree(new Vector2i());
     }
 
     // ---- Client connection ----
@@ -73,6 +83,16 @@ public class HostServer implements Server, Runnable {
         client.connect(client.get_player().get_uuid());
         client.get_player().set_validator(new PlayerValidator(new ServerTerrainView(chunk_manager)));
         clients.put(client.get_player().get_uuid(), client);
+    }
+
+    private void poll_dirty_chunks() {
+        ServerChunk chunk;
+
+        while ((chunk = chunk_manager.poll_dirty_chunk()) != null) {
+            for (ServerClientConnection client : clients.values()) {
+                client.receive_chunk_update(chunk.encode());
+            }
+        }
     }
 
     // ---- Server interface: just hand off to the request manager ----
@@ -123,6 +143,8 @@ public class HostServer implements Server, Runnable {
 
     public void tick(double delta_time) {
         poll_pending_clients();
+        poll_dirty_chunks();
+        structure_manager.tick();
         request_manager.process_all();
         player_synchroniser.sync();
     }
@@ -167,4 +189,5 @@ public class HostServer implements Server, Runnable {
 
     public NoiseManager get_noise_manager() { return noise_manager; }
     public ServerChunkManager get_chunk_manager() { return chunk_manager; }
+    public StructureManager get_structure_manager() { return structure_manager; }
 }

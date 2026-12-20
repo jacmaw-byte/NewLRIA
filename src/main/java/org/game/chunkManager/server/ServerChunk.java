@@ -31,13 +31,13 @@ public class ServerChunk {
         return chunk_position;
     }
 
-    public CellID get_cell(int x, int y){
-        int index = x * CHUNK_SIZE + y;
-
-        if (index < 0 || index > CHUNK_SIZE * CHUNK_SIZE)
+    public CellID get_cell(int x, int y) {
+        if (x < 0 || x >= CHUNK_SIZE ||
+                y < 0 || y >= CHUNK_SIZE) {
             return null;
+        }
 
-        return cells[index];
+        return cells[x * CHUNK_SIZE + y];
     }
 
     public void set_cell(int x, int y, CellID cell){
@@ -45,10 +45,11 @@ public class ServerChunk {
     }
 
     public void generate_data(){
+        float[] heights = manager.get_height_section(chunk_position.x);
 
         for (int x = 0; x < CHUNK_SIZE; x++) {
             int world_x = x + world_position.x;
-            int height = (int)Math.floor(noise_manager.get_terrain_noise().GetNoise((world_x) * 0.2f, 1) * 70.0f);
+            int height = (int)Math.floor(heights[x]);
 
             int grass_height = height - (GRASS_DEPTH + (int)(Math.random() * (((GRASS_DEPTH + GRASS_HEIGHT_VARIANCE) - GRASS_DEPTH) + 1)));
 
