@@ -19,6 +19,7 @@ public interface ServerClientConnection {
     void update_tick();
 
     void receive_chunk(ChunkData chunk);
+    void receive_chunk_update(ChunkData chunk);
     void receive_corrected_player_data(PlayerData data);
     void receive_other_players(ArrayList<MultiplayerPlayer> players);
 

@@ -144,7 +144,7 @@ public class ClientPlayer {
     }
 
     public Vector2f get_position() {
-        return position;
+        return new Vector2f(position);
     }
 
     public Camera get_camera() {

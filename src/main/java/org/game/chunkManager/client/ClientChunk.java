@@ -40,13 +40,7 @@ public class ClientChunk {
         cells[x * CHUNK_SIZE + y] = cell;
     }
 
-    public ClientChunk(ClientChunkManager manager, ChunkData chunk_data) {
-        this.chunk_position = chunk_data.position();
-        world_position = new Vector2i();
-
-        chunk_data.position().mul(CHUNK_SIZE, world_position);
-        this.manager = manager;
-
+    public void update_data(ChunkData chunk_data) {
         for (int i = 0; i < chunk_data.cells().length; i++) {
             CellType type = Cells.get(chunk_data.cells()[i]);
 
@@ -55,5 +49,15 @@ public class ClientChunk {
 
             cells[i] = new Cell(type, x, y);
         }
+    }
+
+    public ClientChunk(ClientChunkManager manager, ChunkData chunk_data) {
+        this.chunk_position = chunk_data.position();
+        world_position = new Vector2i();
+
+        chunk_data.position().mul(CHUNK_SIZE, world_position);
+        this.manager = manager;
+        
+        update_data(chunk_data);
     }
 }

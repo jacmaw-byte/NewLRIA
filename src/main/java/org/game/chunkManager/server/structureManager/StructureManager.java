@@ -6,9 +6,7 @@ import org.game.terrain.OtherNoise;
 import org.joml.Vector2i;
 import org.utilities.ExtraMaths;
 
-import java.util.HashSet;
-import java.util.LinkedList;
-import java.util.Queue;
+import java.util.*;
 
 import static org.Constants.CHUNK_SIZE;
 
@@ -18,6 +16,8 @@ public class StructureManager {
 
     private final HashSet<Integer> chunks_with_trees_loaded = new HashSet<>();
 
+    protected final List<Structure> structures = new ArrayList<>();
+
     private ServerChunkManager chunk_manager;
 
     public StructureManager(ServerChunkManager chunk_manager) {
@@ -25,7 +25,17 @@ public class StructureManager {
     }
 
     public void queue_structure(Structure structure) {
+        if (!structure.can_overlap) {
+            for (Structure checking_structure : structures) {
+                // Don't queue the structure if it overlaps
+                if (checking_structure.get_world_aabb().intersects(structure.get_world_aabb())) {
+                    return;
+                }
+            }
+        }
+
         structure_stamp_queue.add(structure);
+        structures.add(structure);
     }
 
     private boolean structure_stampable(Structure structure) {
@@ -47,7 +57,10 @@ public class StructureManager {
             // Copy to ensure the one in the hashmap's immutability
             Vector2i position = new Vector2i(pair.getKey()).add(structure.get_origin());
 
-            chunk_manager.set_cell(position, cell);
+            // If the strucutre isn't in front, only draw cell if the cell it will occupy is free
+            if (structure.in_front || chunk_manager.get_cell(position) == CellID.AIR) {
+                chunk_manager.set_cell(position, cell);
+            }
         }
     }
 

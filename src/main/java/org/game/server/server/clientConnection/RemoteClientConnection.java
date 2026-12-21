@@ -143,8 +143,12 @@ public class RemoteClientConnection implements ServerClientConnection {
 
     @Override
     public void receive_chunk(ChunkData chunk) {
-        System.out.println("Server sending chunk");
         send(new ChunkMessage(chunk));
+    }
+
+    @Override
+    public void receive_chunk_update(ChunkData chunk) {
+        send(new ChunkUpdateMessage(chunk));
     }
 
     @Override

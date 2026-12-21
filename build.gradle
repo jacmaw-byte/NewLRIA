@@ -7,7 +7,7 @@ group = 'org.example'
 version = '1.0-SNAPSHOT'
 
 def lwjglVersion = "3.4.3"
-def lwjglNatives = "natives-linux"
+def lwjglNatives = "natives-windows"
 
 repositories {
     mavenCentral()

@@ -21,13 +21,19 @@ class ClientInbox {
     // Concurrent set: written from the network thread, read from the render thread
     private final Set<Vector2i> chunk_positions = ConcurrentHashMap.newKeySet();
     private final Queue<ChunkData> chunks = new ConcurrentLinkedQueue<>();
+    private final Set<Vector2i> chunk_update_positions = ConcurrentHashMap.newKeySet();
+    private final Queue<ChunkData> chunk_updates = new ConcurrentLinkedQueue<>();
 
     // ---- Called from network threads ----
 
     void receive_chunk(ChunkData chunk) {
-        // add() is atomic, so there is no check-then-add race
         if (chunk_positions.add(new Vector2i(chunk.position())))
             chunks.add(chunk);
+    }
+
+    void receive_chunk_update(ChunkData chunk) {
+        if (chunk_update_positions.add(new Vector2i(chunk.position())))
+            chunk_updates.add(chunk);
     }
 
     void receive_player_data(PlayerData data) {
@@ -50,11 +56,21 @@ class ClientInbox {
 
     void deliver_chunks(ClientChunkManager chunk_manager) {
         while (chunk_manager.can_accept_chunk()) {
-            ChunkData chunk = chunks.poll();
-            if (chunk == null) break;
+            ChunkData chunk_data = chunks.poll();
+            if (chunk_data == null) break;
 
-            chunk_positions.remove(chunk.position());
-            chunk_manager.receive_chunk(chunk);
+            chunk_positions.remove(chunk_data.position());
+            chunk_manager.receive_chunk(chunk_data);
+        }
+    }
+
+    void deliver_chunk_updates(ClientChunkManager chunk_manager) {
+        while (chunk_manager.can_accept_chunk()) {
+            ChunkData chunk_data = chunk_updates.poll();
+            if (chunk_data == null) break;
+
+            chunk_update_positions.remove(chunk_data.position());
+            chunk_manager.update_chunk(chunk_data);
         }
     }
 

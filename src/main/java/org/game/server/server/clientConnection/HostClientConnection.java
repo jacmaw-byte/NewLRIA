@@ -40,6 +40,11 @@ public class HostClientConnection implements ServerClientConnection {
     public void receive_chunk(ChunkData chunk) { client.receive_chunk(chunk); }
 
     @Override
+    public void receive_chunk_update(ChunkData chunk) {
+        client.receive_chunk_update(chunk);
+    }
+
+    @Override
     public void receive_corrected_player_data(PlayerData data) {
         client.receive_player_data(data);
     }

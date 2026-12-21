@@ -11,6 +11,8 @@ import static org.Constants.CHUNK_SIZE;
 public abstract class Structure {
     private Vector2i origin;
     protected HashMap<Vector2i, CellID> cell_map;
+    public boolean in_front = true;
+    public boolean can_overlap = true;
 
     private AABB aabb;
 
@@ -42,7 +44,7 @@ public abstract class Structure {
     public AABB check_overlap_with_chunk(Vector2i position) {
         AABB chunk_aabb = new AABB(position, CHUNK_SIZE, CHUNK_SIZE);
 
-        return aabb.intersectional_area(chunk_aabb);
+        return get_world_aabb().intersectional_area(chunk_aabb);
     }
 
     protected void draw_circle(Vector2i pos, int radius, CellID cell_id) {
@@ -56,4 +58,11 @@ public abstract class Structure {
     }
 
     public AABB get_aabb() { return aabb; }
+
+    public AABB get_world_aabb() {
+        return new AABB(
+                new Vector2i(aabb.min).add(origin),
+                new Vector2i(aabb.max).add(origin)
+        );
+    }
 }

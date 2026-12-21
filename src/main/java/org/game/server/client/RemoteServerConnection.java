@@ -80,6 +80,10 @@ public class RemoteServerConnection implements Server {
             client.receive_chunk(chunkData);
         }
 
+        else if (message instanceof ChunkUpdateMessage(ChunkData chunkData)) {
+            client.receive_chunk_update(chunkData);
+        }
+
         else if (message instanceof ConnectMessage(UUID id)) {
             client.connect(id);
         }

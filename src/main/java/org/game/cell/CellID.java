@@ -6,5 +6,6 @@ public enum CellID {
     GRASS,
     STONE,
     IRON,
-    WOOD_BARK
+    WOOD_BARK,
+    LEAF
 }
