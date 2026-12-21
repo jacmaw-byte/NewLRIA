@@ -2,11 +2,16 @@ package org.game.chunkManager.server;
 
 import org.game.cell.Cell;
 import org.game.cell.CellID;
+import org.game.chunkManager.server.structureManager.Structure;
 import org.game.server.server.HostServer;
 import org.joml.Vector2f;
 import org.joml.Vector2i;
 
 import java.util.HashMap;
+import java.util.Queue;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentLinkedQueue;
 
 import static org.Constants.*;
 
@@ -14,6 +19,7 @@ public class ServerChunkManager {
     public static Vector2i render_distance_dimensions;
 
     public HashMap<Vector2i, ServerChunk> chunks;
+    private HeightMap height_map;
 
     private HostServer server;
 
@@ -22,14 +28,18 @@ public class ServerChunkManager {
     }
     public HostServer get_server() { return server; }
 
+    private final Queue<ServerChunk> dirty_chunks = new ConcurrentLinkedQueue<>();
+    private final Set<Vector2i> dirty_chunk_positions = ConcurrentHashMap.newKeySet();
+
     public ServerChunkManager(HostServer server){
         chunks = new HashMap<>();
         render_distance_dimensions = new Vector2i(
                 (int)Math.ceil(GRID_WIDTH / (float)CHUNK_SIZE) + 1,
                 (int)Math.ceil(GRID_HEIGHT / (float)CHUNK_SIZE) + 1
         ); // Add padding so that remote player's don't see a seam in the chunk generation
-
         this.server = server;
+
+        height_map = new HeightMap(server.get_noise_manager());
     }
 
     private static final int MAX_CHUNK_A_FRAME = 1;
@@ -50,9 +60,14 @@ public class ServerChunkManager {
                 if (chunks.containsKey(chunk_pos)){
                     continue;
                 }
+
+                height_map.generate_height(chunk_pos.x);
+
                 ServerChunk chunk = new ServerChunk(chunk_pos, this);
 
                 chunks.put(chunk_pos, chunk);
+
+                server.get_structure_manager().generate_trees_from_chunk(chunk_pos.x);
 
                 if (chunk_generated_this_frame == MAX_CHUNK_A_FRAME)
                     // Throttle chunks to prevent lag
@@ -67,11 +82,15 @@ public class ServerChunkManager {
         return chunks.getOrDefault(position, null);
     }
 
-    public CellID get_cell(int x, int y){
-        int chunk_x = (int)Math.floor((float)x / CHUNK_SIZE);
-        int chunk_y = (int)Math.floor((float)y / CHUNK_SIZE);
+    public ServerChunk get_chunk_from_world(int x, int y) {
+        int chunk_x = Math.floorDiv(x, CHUNK_SIZE);
+        int chunk_y = Math.floorDiv(y, CHUNK_SIZE);
 
-        ServerChunk chunk = chunks.get(new Vector2i(chunk_x, chunk_y));
+        return chunks.get(new Vector2i(chunk_x, chunk_y));
+    }
+
+    public CellID get_cell(int x, int y){
+        ServerChunk chunk = get_chunk_from_world(x, y);
 
         if (chunk == null)
             return null;
@@ -80,5 +99,69 @@ public class ServerChunkManager {
         int local_y = y - chunk.get_world_position().y;
 
         return chunk.get_cell(local_x, local_y);
+    }
+
+    public CellID get_cell(Vector2i position){
+        ServerChunk chunk = get_chunk_from_world(position.x, position.y);
+
+        if (chunk == null)
+            return null;
+
+        int local_x = position.x - chunk.get_world_position().x;
+        int local_y = position.y - chunk.get_world_position().y;
+
+        return chunk.get_cell(local_x, local_y);
+    }
+
+    public void set_cell(int x, int y, CellID cell) {
+        ServerChunk chunk = get_chunk_from_world(x, y);
+
+        if (chunk == null)
+            return;
+
+        int local_x = x - chunk.get_world_position().x;
+        int local_y = y - chunk.get_world_position().y;
+
+        chunk.set_cell(local_x, local_y, cell);
+
+        add_dirty_chunk(chunk);
+    }
+
+    public boolean set_cell(Vector2i position, CellID cell) {
+        ServerChunk chunk = get_chunk_from_world(position.x, position.y);
+
+        if (chunk == null)
+            return false;
+
+        int local_x = position.x - chunk.get_world_position().x;
+        int local_y = position.y - chunk.get_world_position().y;
+
+        chunk.set_cell(local_x, local_y, cell);
+
+        add_dirty_chunk(chunk);
+
+        return true;
+    }
+
+    private void add_dirty_chunk(ServerChunk chunk) {
+        if (dirty_chunk_positions.add(new Vector2i(chunk.get_chunk_position())))
+            dirty_chunks.add(chunk);
+    }
+
+    public float get_height(int x) {
+        return height_map.get_height(x);
+    }
+
+    public float[] get_height_section(int section_x) {
+        return height_map.get_section(section_x);
+    }
+
+    public ServerChunk poll_dirty_chunk() {
+        ServerChunk chunk = dirty_chunks.poll();
+
+        if (chunk != null)
+            dirty_chunk_positions.remove(chunk.get_chunk_position());
+
+        return chunk;
     }
 }

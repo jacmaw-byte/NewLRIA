@@ -43,6 +43,7 @@ public class Client {
         try {
             chunk_manager.reset_chunk_throttle();
             inbox.deliver_chunks(chunk_manager);
+            inbox.deliver_chunk_updates(chunk_manager);
 
             if (!connected) return;
 
@@ -108,6 +109,7 @@ public class Client {
     }
 
     public void receive_chunk(ChunkData chunk) { inbox.receive_chunk(chunk); }
+    public void receive_chunk_update(ChunkData chunk) { inbox.receive_chunk_update(chunk); }
     public void receive_player_data(PlayerData data) { inbox.receive_player_data(data); }
     public void receive_players(ArrayList<MultiplayerPlayer> players) { inbox.receive_players(players); }
 

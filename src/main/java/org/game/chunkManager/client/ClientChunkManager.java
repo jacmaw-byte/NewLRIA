@@ -69,6 +69,14 @@ public class ClientChunkManager {
         chunks_processed_this_frame++;
     }
 
+    public void update_chunk(ChunkData data){
+
+        if (chunk_map.containsKey(data.position())) {
+            ClientChunk chunk = chunk_map.get(data.position());
+            chunk.update_data(data);
+        }
+    }
+
     public Cell get_cell(int x, int y){
         int chunk_x = (int)Math.floor((float)x / CHUNK_SIZE);
         int chunk_y = (int)Math.floor((float)y / CHUNK_SIZE);

@@ -3,15 +3,18 @@ package org.game.scheisseRenderer.UI.menus;
 import org.Constants;
 import org.game.Time;
 import org.game.globalStats.StatManager;
+import org.game.player.client.ClientPlayer;
 import org.game.player.common.inventory.Inventory;
 import org.game.scheisseRenderer.UI.UI_Inventory;
 import org.game.scheisseRenderer.UI.UI_Menu;
 import org.game.scheisseRenderer.UI.UI_TextLabel;
 import org.game.server.client.Client;
 import org.joml.Vector2f;
+import org.joml.Vector2i;
 
 public class GameHUD extends GameMenu {
     private final UI_TextLabel fps_counter;
+    private UI_TextLabel coords;
 
     private final double frame_log_rate = 0.5;
     private double frame_time_counter = 0.0;
@@ -20,6 +23,8 @@ public class GameHUD extends GameMenu {
 
     private Inventory inventory;
     private UI_Inventory ui_inventory;
+
+    private ClientPlayer player;
 
     public GameHUD(GameUI game_ui) {
         super(game_ui);
@@ -39,10 +44,18 @@ public class GameHUD extends GameMenu {
     @Override
     public void upon_client_connection(Client client) {
         inventory = client.get_player().get_inventory();
+        player = client.get_player();
 
         int slot_size = 70;
 
-        menu = new UI_Menu(
+        coords = new UI_TextLabel(
+                "coords",
+                new Vector2f(100, Constants.SCR_HEIGHT - 100),
+                30,
+                "x: 0 y: 0"
+        );
+
+        UI_Menu hotbar = new UI_Menu(
                 "hotbar",
                 new Vector2f(Constants.SCR_WIDTH / 2f - inventory.hotbar_length * slot_size,
                         Constants.SCR_HEIGHT - slot_size),
@@ -57,8 +70,9 @@ public class GameHUD extends GameMenu {
         );
 
         menu.add_element(ui_inventory);
+        menu.add_element(coords);
 
-        game_ui.get_ui().add_menu(menu);
+        game_ui.get_ui().add_menu(hotbar);
     }
 
     @Override
@@ -71,6 +85,10 @@ public class GameHUD extends GameMenu {
             fps_counter.set_text("1% lows: " + (low != null ? low.intValue() : 0));
             frame_time_counter = 0.0;
         }
+        Vector2f position = player.get_position().floor();
+
+        String coord_string = "x: " + (int)position.x + " y: " +  (int)position.y;
+        coords.set_text(coord_string);
     }
 
     // Escape in-game opens the main (pause) menu

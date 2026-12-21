@@ -8,6 +8,7 @@ public class OtherNoise {
     }
 
     public static int get_white_noise(int min_bound, int max_bound, int x, int y) {
+
         long value = ((long) x << 32) | (y & 0xFFFFFFFFL);
 
         value ^= seed;

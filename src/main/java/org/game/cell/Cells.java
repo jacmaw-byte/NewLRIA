@@ -16,6 +16,10 @@ public final class Cells {
             = new CellType(CellID.STONE, new Colour(71, 71, 71), true,15);
     public static final CellType IRON
             = new CellType(CellID.IRON, new Colour(153, 96, 66), true,30);
+    public static final CellType OAK_BARK
+            = new CellType(CellID.WOOD_BARK, new Colour(74, 51, 37), false, 50);
+    public static final CellType LEAF
+            = new CellType(CellID.LEAF, new Colour(63, 122, 42), false, 80);
 
     private static Map<CellID, CellType> CELL_MAP = create_cell_map();
 
@@ -28,11 +32,12 @@ public final class Cells {
         map.put(CellID.GRASS, GRASS);
         map.put(CellID.STONE, STONE);
         map.put(CellID.IRON, IRON);
+        map.put(CellID.WOOD_BARK, OAK_BARK);
+        map.put(CellID.LEAF, LEAF);
 
         return Map.copyOf(map);
     }
-
-
+    
     public static CellType get(CellID id) {
         return CELL_MAP.get(id);
     }

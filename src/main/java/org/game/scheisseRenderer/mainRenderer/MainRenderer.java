@@ -31,8 +31,6 @@ public class MainRenderer {
         // will print the error message in System.err.
         GLFWErrorCallback.createPrint(System.err).set();
 
-        glfwInitHint(GLFW_PLATFORM, GLFW_PLATFORM_X11);
-
         if (!glfwInit()){
             throw new IllegalStateException("Unable to initiate GLFW");
         }

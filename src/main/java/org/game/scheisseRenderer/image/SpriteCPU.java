@@ -4,7 +4,7 @@ import org.lwjgl.stb.STBImage;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.system.MemoryUtil;
 import org.types.ColourA;
-import org.types.Rect;
+import org.types.AABB;
 
 import org.joml.Vector2i;
 
@@ -52,16 +52,16 @@ public class SpriteCPU {
     }
 
     // This cuts out a rect from another SpriteCPU
-    public SpriteCPU(Rect rect, SpriteCPU original){
-        width = rect.max.x - rect.min.x;
-        height = rect.max.y - rect.min.y;
+    public SpriteCPU(AABB aabb, SpriteCPU original){
+        width = aabb.max.x - aabb.min.x;
+        height = aabb.max.y - aabb.min.y;
 
         image_raw = MemoryUtil.memAlloc(width * height * desired_channels);
 
         for (int y = 0; y < height; y++) {
             for (int x = 0; x < width; x++) {
                 int index = (y * width + x) * desired_channels;
-                int original_index = ((y + rect.min.y) * original.width + (x + rect.min.x)) * desired_channels;
+                int original_index = ((y + aabb.min.y) * original.width + (x + aabb.min.x)) * desired_channels;
 
                 image_raw.put(index,        original.image_raw.get(original_index));
                 image_raw.put(index + 1, original.image_raw.get(original_index + 1));
@@ -91,28 +91,28 @@ public class SpriteCPU {
     }
 
     public SpriteCPU slice(){
-        Rect rect = get_used_rect();
+        AABB aabb = get_used_rect();
 
-        SpriteCPU new_sprite = new SpriteCPU(rect, this);
+        SpriteCPU new_sprite = new SpriteCPU(aabb, this);
 
         destroy();
 
         return new_sprite;
     }
 
-    public Rect get_used_rect(){
-        Rect rect = new Rect(new Vector2i(width, height), new Vector2i(0, 0));
+    public AABB get_used_rect(){
+        AABB aabb = new AABB(new Vector2i(width, height), new Vector2i(0, 0));
 
         for (int y = 0; y < height; y++) {
             for (int x = 0; x < width; x++) {
                 if (get_pixel(x, y).a() == 0) continue;
-                rect.min.x = Math.min(rect.min.x, x);
-                rect.min.y = Math.min(rect.min.y, y);
-                rect.max.x = Math.max(rect.max.x, x + 1);
-                rect.max.y = Math.max(rect.max.y, y + 1);
+                aabb.min.x = Math.min(aabb.min.x, x);
+                aabb.min.y = Math.min(aabb.min.y, y);
+                aabb.max.x = Math.max(aabb.max.x, x + 1);
+                aabb.max.y = Math.max(aabb.max.y, y + 1);
             }
         }
-        return rect;   // no +1 needed
+        return aabb;   // no +1 needed
     }
 
     public void flip_vertical() {
