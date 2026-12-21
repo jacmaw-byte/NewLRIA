@@ -4,7 +4,6 @@ import org.game.cell.CellID;
 import org.game.chunkManager.server.ServerChunkManager;
 import org.game.terrain.OtherNoise;
 import org.joml.Vector2i;
-import org.utilities.ExtraMaths;
 
 import java.util.*;
 
@@ -39,27 +38,37 @@ public class StructureManager {
     }
 
     private boolean structure_stampable(Structure structure) {
-        for (var pair : structure.cell_map.entrySet()) {
-            // Copy to ensure the one in the hashmap's immutability
-            Vector2i position = new Vector2i(pair.getKey()).add(structure.get_origin());
-
-            if (chunk_manager.get_cell(position) == null) {
+        for (Vector2i local : structure.foreground_cell_map.keySet()) {
+            if (chunk_manager.get_foreground_cell(new Vector2i(local).add(structure.get_origin())) == null)
                 return false;
-            }
         }
-
+        for (Vector2i local : structure.background_cell_map.keySet()) {
+            if (chunk_manager.get_background_cell(new Vector2i(local).add(structure.get_origin())) == null)
+                return false;
+        }
         return true;
     }
 
     private void stamp_structure(Structure structure) {
-        for (var pair : structure.cell_map.entrySet()) {
+        for (var pair : structure.foreground_cell_map.entrySet()) {
             CellID cell = pair.getValue();
             // Copy to ensure the one in the hashmap's immutability
             Vector2i position = new Vector2i(pair.getKey()).add(structure.get_origin());
 
             // If the strucutre isn't in front, only draw cell if the cell it will occupy is free
-            if (structure.in_front || chunk_manager.get_cell(position) == CellID.AIR) {
-                chunk_manager.set_cell(position, cell);
+            if (structure.in_front || chunk_manager.get_foreground_cell(position) == CellID.AIR) {
+                chunk_manager.set_foreground_cell(position, cell);
+            }
+        }
+
+        for (var pair : structure.background_cell_map.entrySet()) {
+            CellID cell = pair.getValue();
+            // Copy to ensure the one in the hashmap's immutability
+            Vector2i position = new Vector2i(pair.getKey()).add(structure.get_origin());
+
+            // If the strucutre isn't in front, only draw cell if the cell it will occupy is free
+            if (structure.in_front || chunk_manager.get_background_cell(position) == CellID.AIR) {
+                chunk_manager.set_background_cell(position, cell);
             }
         }
     }

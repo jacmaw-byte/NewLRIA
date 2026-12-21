@@ -21,8 +21,7 @@ class ClientInbox {
     // Concurrent set: written from the network thread, read from the render thread
     private final Set<Vector2i> chunk_positions = ConcurrentHashMap.newKeySet();
     private final Queue<ChunkData> chunks = new ConcurrentLinkedQueue<>();
-    private final Set<Vector2i> chunk_update_positions = ConcurrentHashMap.newKeySet();
-    private final Queue<ChunkData> chunk_updates = new ConcurrentLinkedQueue<>();
+    private final ConcurrentHashMap<Vector2i, ChunkData> pending_updates = new ConcurrentHashMap<>();
 
     // ---- Called from network threads ----
 
@@ -32,8 +31,7 @@ class ClientInbox {
     }
 
     void receive_chunk_update(ChunkData chunk) {
-        if (chunk_update_positions.add(new Vector2i(chunk.position())))
-            chunk_updates.add(chunk);
+        pending_updates.put(new Vector2i(chunk.position()), chunk); // latest wins
     }
 
     void receive_player_data(PlayerData data) {
@@ -64,13 +62,12 @@ class ClientInbox {
         }
     }
 
-    void deliver_chunk_updates(ClientChunkManager chunk_manager) {
-        while (chunk_manager.can_accept_chunk()) {
-            ChunkData chunk_data = chunk_updates.poll();
-            if (chunk_data == null) break;
-
-            chunk_update_positions.remove(chunk_data.position());
-            chunk_manager.update_chunk(chunk_data);
+    void deliver_chunk_updates(ClientChunkManager cm) {
+        var it = pending_updates.entrySet().iterator();
+        while (it.hasNext()) {
+            var e = it.next();
+            it.remove();
+            cm.update_chunk(e.getValue());
         }
     }
 

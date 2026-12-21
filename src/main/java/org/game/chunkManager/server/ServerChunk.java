@@ -1,6 +1,5 @@
 package org.game.chunkManager.server;
 
-import org.game.cell.Cell;
 import org.game.cell.CellID;
 import org.game.cell.Cells;
 import org.game.terrain.NoiseManager;
@@ -15,7 +14,8 @@ public class ServerChunk {
 
     private final static float IRON_ORE_THRESHOLD = 0.99f;
 
-    private final CellID[] cells = new CellID[CHUNK_SIZE * CHUNK_SIZE];
+    private final CellID[] foreground_cells = new CellID[CHUNK_SIZE * CHUNK_SIZE];
+    private final CellID[] background_cells = new CellID[CHUNK_SIZE * CHUNK_SIZE];
 
     private final Vector2i chunk_position;
     private Vector2i world_position;
@@ -31,17 +31,30 @@ public class ServerChunk {
         return chunk_position;
     }
 
-    public CellID get_cell(int x, int y) {
+    public CellID get_foreground_cell(int x, int y) {
         if (x < 0 || x >= CHUNK_SIZE ||
                 y < 0 || y >= CHUNK_SIZE) {
             return null;
         }
 
-        return cells[x * CHUNK_SIZE + y];
+        return foreground_cells[x * CHUNK_SIZE + y];
     }
 
-    public void set_cell(int x, int y, CellID cell){
-        cells[x * CHUNK_SIZE + y] = cell;
+    public void set_foreground_cell(int x, int y, CellID cell){
+        foreground_cells[x * CHUNK_SIZE + y] = cell;
+    }
+
+    public CellID get_background_cell(int x, int y) {
+        if (x < 0 || x >= CHUNK_SIZE ||
+                y < 0 || y >= CHUNK_SIZE) {
+            return null;
+        }
+
+        return background_cells[x * CHUNK_SIZE + y];
+    }
+
+    public void set_background_cell(int x, int y, CellID cell){
+        background_cells[x * CHUNK_SIZE + y] = cell;
     }
 
     public void generate_data(){
@@ -68,26 +81,28 @@ public class ServerChunk {
 
                 // Determine the cell type based on position
                 if (world_y <= height && world_y >= grass_height){
-                    set_cell(x, y, Cells.GRASS.id());
+                    set_foreground_cell(x, y, Cells.GRASS.id());
                 }
                 else if (world_y < height && is_iron){
-                    set_cell(x, y, Cells.IRON.id());
+                    set_foreground_cell(x, y, Cells.IRON.id());
                 }
                 else if (world_y < height && is_stone){
-                    set_cell(x, y, Cells.STONE.id());
+                    set_foreground_cell(x, y, Cells.STONE.id());
                 }
                 else if (world_y < height){
-                    set_cell(x, y, Cells.DIRT.id());
+                    set_foreground_cell(x, y, Cells.DIRT.id());
                 }
                 else{
-                    set_cell(x, y, Cells.AIR.id());
+                    set_foreground_cell(x, y, Cells.AIR.id());
                 }
+
+                set_background_cell(x, y, Cells.AIR.id());
             }
         }
     }
 
     public ChunkData encode() {
-        return new ChunkData(cells.clone(), chunk_position);
+        return new ChunkData(foreground_cells.clone(), background_cells.clone(), chunk_position);
     }
 
     public ServerChunk(Vector2i chunk_position, ServerChunkManager manager){

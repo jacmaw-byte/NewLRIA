@@ -1,8 +1,6 @@
 package org.game.chunkManager.server;
 
-import org.game.cell.Cell;
 import org.game.cell.CellID;
-import org.game.chunkManager.server.structureManager.Structure;
 import org.game.server.server.HostServer;
 import org.joml.Vector2f;
 import org.joml.Vector2i;
@@ -89,7 +87,7 @@ public class ServerChunkManager {
         return chunks.get(new Vector2i(chunk_x, chunk_y));
     }
 
-    public CellID get_cell(int x, int y){
+    public CellID get_foreground_cell(int x, int y){
         ServerChunk chunk = get_chunk_from_world(x, y);
 
         if (chunk == null)
@@ -98,10 +96,10 @@ public class ServerChunkManager {
         int local_x = x - chunk.get_world_position().x;
         int local_y = y - chunk.get_world_position().y;
 
-        return chunk.get_cell(local_x, local_y);
+        return chunk.get_foreground_cell(local_x, local_y);
     }
 
-    public CellID get_cell(Vector2i position){
+    public CellID get_foreground_cell(Vector2i position){
         ServerChunk chunk = get_chunk_from_world(position.x, position.y);
 
         if (chunk == null)
@@ -110,24 +108,26 @@ public class ServerChunkManager {
         int local_x = position.x - chunk.get_world_position().x;
         int local_y = position.y - chunk.get_world_position().y;
 
-        return chunk.get_cell(local_x, local_y);
+        return chunk.get_foreground_cell(local_x, local_y);
     }
 
-    public void set_cell(int x, int y, CellID cell) {
+    public boolean set_foreground_cell(int x, int y, CellID cell) {
         ServerChunk chunk = get_chunk_from_world(x, y);
 
         if (chunk == null)
-            return;
+            return false;
 
         int local_x = x - chunk.get_world_position().x;
         int local_y = y - chunk.get_world_position().y;
 
-        chunk.set_cell(local_x, local_y, cell);
+        chunk.set_foreground_cell(local_x, local_y, cell);
 
         add_dirty_chunk(chunk);
+
+        return true;
     }
 
-    public boolean set_cell(Vector2i position, CellID cell) {
+    public boolean set_foreground_cell(Vector2i position, CellID cell) {
         ServerChunk chunk = get_chunk_from_world(position.x, position.y);
 
         if (chunk == null)
@@ -136,7 +136,63 @@ public class ServerChunkManager {
         int local_x = position.x - chunk.get_world_position().x;
         int local_y = position.y - chunk.get_world_position().y;
 
-        chunk.set_cell(local_x, local_y, cell);
+        chunk.set_foreground_cell(local_x, local_y, cell);
+
+        add_dirty_chunk(chunk);
+
+        return true;
+    }
+
+    public CellID get_background_cell(int x, int y){
+        ServerChunk chunk = get_chunk_from_world(x, y);
+
+        if (chunk == null)
+            return null;
+
+        int local_x = x - chunk.get_world_position().x;
+        int local_y = y - chunk.get_world_position().y;
+
+        return chunk.get_background_cell(local_x, local_y);
+    }
+
+    public CellID get_background_cell(Vector2i position){
+        ServerChunk chunk = get_chunk_from_world(position.x, position.y);
+
+        if (chunk == null)
+            return null;
+
+        int local_x = position.x - chunk.get_world_position().x;
+        int local_y = position.y - chunk.get_world_position().y;
+
+        return chunk.get_background_cell(local_x, local_y);
+    }
+
+    public boolean set_background_cell(int x, int y, CellID cell) {
+        ServerChunk chunk = get_chunk_from_world(x, y);
+
+        if (chunk == null)
+            return false;
+
+        int local_x = x - chunk.get_world_position().x;
+        int local_y = y - chunk.get_world_position().y;
+
+        chunk.set_background_cell(local_x, local_y, cell);
+
+        add_dirty_chunk(chunk);
+
+        return true;
+    }
+
+    public boolean set_background_cell(Vector2i position, CellID cell) {
+        ServerChunk chunk = get_chunk_from_world(position.x, position.y);
+
+        if (chunk == null)
+            return false;
+
+        int local_x = position.x - chunk.get_world_position().x;
+        int local_y = position.y - chunk.get_world_position().y;
+
+        chunk.set_background_cell(local_x, local_y, cell);
 
         add_dirty_chunk(chunk);
 

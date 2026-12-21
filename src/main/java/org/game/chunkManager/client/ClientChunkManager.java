@@ -2,11 +2,8 @@ package org.game.chunkManager.client;
 
 import org.game.cell.Cell;
 import org.game.chunkManager.server.ChunkData;
-import org.game.player.client.ClientPlayer;
 import org.game.server.client.Client;
-import org.joml.Vector2f;
 import org.joml.Vector2i;
-import org.joml.Vector2ic;
 
 import java.util.HashMap;
 import java.util.HashSet;
@@ -89,7 +86,7 @@ public class ClientChunkManager {
         int local_x = x - chunk.get_world_position().x;
         int local_y = y - chunk.get_world_position().y;
 
-        return chunk.get_cell(local_x, local_y);
+        return chunk.get_foreground_cell(local_x, local_y);
     }
 
     public void reset_chunk_throttle() {

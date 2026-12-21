@@ -15,7 +15,7 @@ public class Tree extends Structure {
 
     private record LeafBlob(Vector2i center, int radius) {}
 
-    private final int height;          // Trunk height in cells
+    private final int height;          // Trunk height in foreground_cells
     private final Random random;
     private final List<LeafBlob> leaf_blobs = new ArrayList<>();
 
@@ -32,7 +32,6 @@ public class Tree extends Structure {
     // height <= 0 means pick a random height from the origin
     public Tree(Vector2i origin, int height) {
         super(origin);
-        cell_map = new HashMap<>();
 
         // Seed from the origin so the same position always grows the same tree
         random = new Random(origin.x * 73856093L ^ origin.y * 19349663L);
@@ -60,7 +59,7 @@ public class Tree extends Structure {
 
     private void draw_trunk() {
         for (int y = -ROOT_DEPTH; y <= height; y++) {
-            draw_circle(new Vector2i(trunk_x_at(y), y), trunk_radius_at(y), CellID.WOOD_BARK);
+            draw_circle_background(new Vector2i(trunk_x_at(y), y), trunk_radius_at(y), CellID.WOOD_BARK);
         }
     }
 
@@ -76,7 +75,7 @@ public class Tree extends Structure {
             int y = Math.round(from.y + dy * t);
             int radius = Math.max(1, Math.round(start_radius + (end_radius - start_radius) * t));
 
-            draw_circle(new Vector2i(x, y), radius, CellID.WOOD_BARK);
+            draw_circle_background(new Vector2i(x, y), radius, CellID.WOOD_BARK);
         }
     }
 
@@ -139,12 +138,12 @@ public class Tree extends Structure {
                     int dist_sq = x * x + y * y;
                     if (dist_sq > r * r) continue;
 
-                    // Ragged edge: cells near the rim are randomly skipped
+                    // Ragged edge: foreground_cells near the rim are randomly skipped
                     boolean on_rim = dist_sq > (r * 0.7f) * (r * 0.7f);
                     if (on_rim && random.nextFloat() < 0.35f) continue;
 
                     // putIfAbsent so leaves never overwrite wood
-                    cell_map.putIfAbsent(new Vector2i(x, y).add(blob.center()), CellID.LEAF);
+                    background_cell_map.putIfAbsent(new Vector2i(x, y).add(blob.center()), CellID.LEAF);
                 }
             }
         }

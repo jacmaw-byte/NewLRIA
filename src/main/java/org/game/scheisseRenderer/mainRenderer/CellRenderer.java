@@ -2,6 +2,7 @@
 package org.game.scheisseRenderer.mainRenderer;
 
 import org.game.cell.Cell;
+import org.game.cell.CellID;
 import org.game.chunkManager.client.ClientChunk;
 import org.game.player.client.Camera;
 import org.game.scheisseRenderer.image.Texture;
@@ -18,7 +19,7 @@ public class CellRenderer {
     private Texture screen;
 
     // Toggle chunk border rendering
-    private boolean render_chunk_borders = false;
+    private boolean render_chunk_borders = true;
 
     public CellRenderer(Client client) {
         this.client = client;
@@ -62,9 +63,15 @@ public class CellRenderer {
                     int drawing_cell_x = draw_x + x;
                     int drawing_cell_y = draw_y + y;
 
-                    Cell cell = chunk.get_cell(x, y);
+                    Cell foreground_cell = chunk.get_foreground_cell(x, y);
 
-                    screen.set_pixel(drawing_cell_x, drawing_cell_y, cell.get_colour());
+                    if (foreground_cell.get_type().id() == CellID.AIR) {
+                        Cell background_cell = chunk.get_background_cell(x, y);
+                        screen.set_pixel(drawing_cell_x, drawing_cell_y, background_cell.get_colour());
+                    }
+                    else {
+                        screen.set_pixel(drawing_cell_x, drawing_cell_y, foreground_cell.get_colour());
+                    }
 
                     // Draw chunk borders in red
                     if (render_chunk_borders &&
