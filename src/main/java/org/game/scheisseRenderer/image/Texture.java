@@ -106,7 +106,7 @@ public class Texture {
 
     public void set_pixel(int x, int y, ColourA colour){
         // Bounds checking
-        if (x > width || x < 0 || y > height || y < 0) {
+        if (x >= width || x < 0 || y >= height || y < 0) {
             return;
         }
 

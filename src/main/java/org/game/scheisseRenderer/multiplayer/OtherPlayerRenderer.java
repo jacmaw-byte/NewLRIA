@@ -10,11 +10,12 @@ import org.joml.Vector2f;
 import org.utilities.ExtraMaths;
 
 import java.util.ArrayList;
+import java.util.List;
 
 import static org.Constants.*;
 
 public class OtherPlayerRenderer {
-    private ArrayList<MultiplayerPlayerClientSide> players;
+    private List<MultiplayerPlayerClientSide> players;
     private SpriteCPU player_sprite;
     private Texture screen;
     private Camera camera;
@@ -53,11 +54,12 @@ public class OtherPlayerRenderer {
 
                 player.time_since_update += Time.delta_time;
 
+
             }
         }
     }
 
-    public void set_players(ArrayList<MultiplayerPlayerClientSide> players) {
+    public void set_players(List<MultiplayerPlayerClientSide> players) {
         this.players = players;
     }
 }

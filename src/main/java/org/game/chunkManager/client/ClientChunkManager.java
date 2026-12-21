@@ -10,7 +10,9 @@ import org.joml.Vector2ic;
 
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Queue;
 import java.util.Set;
+import java.util.concurrent.ConcurrentLinkedQueue;
 
 import static org.Constants.CHUNK_SIZE;
 
@@ -19,7 +21,8 @@ public class ClientChunkManager {
 
     private int chunks_processed_this_frame = 0;
     private static final int CHUNK_THROTTLE = 4;
-
+    // This is so that chunks are only requested per tick
+    private final Queue<Vector2i> queued_requests = new ConcurrentLinkedQueue<>();
     private final Set<Vector2i> requested = new HashSet<>();
 
     private HashMap<Vector2i, ClientChunk> chunk_map = new HashMap<>();
@@ -28,14 +31,14 @@ public class ClientChunkManager {
         this.client = client;
     }
 
+
     public ClientChunk request_chunk(Vector2i position){
         ClientChunk existing = chunk_map.get(position);
         if (existing != null) return existing;
 
-        Vector2i key = new Vector2i(position);
-        if (requested.add(key)) {
-            client.get_server().request_chunk(client.get_id(), key);
-        }
+        if (requested.add(new Vector2i(position)))
+            queued_requests.add(new Vector2i(position));
+
         return null;
     }
 
@@ -44,11 +47,14 @@ public class ClientChunkManager {
     }
 
     public void get_buffer_chunks() {
-        Vector2i camera_pos = client.get_player().get_camera().get_chunk_position();
-        for (int x = -4; x < 4; x++) {
-            for (int y = -3; y < 3; y++) {
-                request_chunk(new Vector2i(x + camera_pos.x, y + camera_pos.y));
-            }
+
+    }
+
+    public void send_requests() {
+        Vector2i request;
+
+        while ((request = queued_requests.poll()) != null) {
+            client.get_server().request_chunk(client.get_id(), request);
         }
     }
 

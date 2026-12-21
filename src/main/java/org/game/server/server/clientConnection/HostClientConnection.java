@@ -27,8 +27,13 @@ public class HostClientConnection implements ServerClientConnection {
     }
 
     @Override
-    public void connect(int id){
+    public void connect(UUID id){
         client.connect(id);
+    }
+
+    @Override
+    public void disconnect() {
+        client.destroy();
     }
 
     @Override

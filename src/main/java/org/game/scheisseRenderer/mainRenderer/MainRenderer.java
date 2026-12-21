@@ -3,8 +3,10 @@ package org.game.scheisseRenderer.mainRenderer;
 import org.Constants;
 import org.game.Time;
 import org.game.input.Input;
+import org.joml.Matrix3f;
 import org.lwjgl.glfw.*;
 import org.lwjgl.opengl.*;
+import org.main.Main;
 
 import static org.lwjgl.glfw.Callbacks.*;
 import static org.lwjgl.glfw.GLFW.*;
@@ -105,6 +107,13 @@ public class MainRenderer {
         glfwTerminate();
         glfwSetErrorCallback(null).free();
 
+        // Terminate the Server
+        if (Main.client != null)
+            Main.client.disconnect();
+    }
+
+    public void quit_game() {
+        glfwSetWindowShouldClose(window, true);
     }
 
     public static MainRenderer get_instance(){
@@ -114,6 +123,7 @@ public class MainRenderer {
 
         return instance;
     }
+
     public long get_window(){
         return window;
     }

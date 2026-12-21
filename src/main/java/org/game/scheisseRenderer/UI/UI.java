@@ -42,8 +42,6 @@ public class UI {
     }
 
     public void update_ui() {
-        GameMenu.switched = false;
-
         hovered_element = find_hovered_element();
 
         if (hovered_element instanceof UI_TextInputField<?>) {

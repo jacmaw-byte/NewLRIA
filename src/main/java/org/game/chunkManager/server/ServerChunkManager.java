@@ -25,9 +25,9 @@ public class ServerChunkManager {
     public ServerChunkManager(HostServer server){
         chunks = new HashMap<>();
         render_distance_dimensions = new Vector2i(
-                (int)Math.ceil(GRID_WIDTH / (float)CHUNK_SIZE),
-                (int)Math.ceil(GRID_HEIGHT / (float)CHUNK_SIZE)
-        );
+                (int)Math.ceil(GRID_WIDTH / (float)CHUNK_SIZE) + 1,
+                (int)Math.ceil(GRID_HEIGHT / (float)CHUNK_SIZE) + 1
+        ); // Add padding so that remote player's don't see a seam in the chunk generation
 
         this.server = server;
     }
@@ -64,17 +64,7 @@ public class ServerChunkManager {
     }
 
     public ServerChunk request_chunk(Vector2i position){
-
-        if (chunks.containsKey(position)){
-            return chunks.get(position);
-        }
-        else {
-            ServerChunk chunk = new ServerChunk(position, this);
-
-            chunks.put(position, chunk);
-
-            return chunk;
-        }
+        return chunks.getOrDefault(position, null);
     }
 
     public CellID get_cell(int x, int y){

@@ -14,6 +14,7 @@ import org.joml.Vector2i;
 import java.io.*;
 import java.net.Socket;
 import java.util.ArrayList;
+import java.util.UUID;
 
 public class RemoteServerConnection implements Server {
     private int port;
@@ -30,24 +31,14 @@ public class RemoteServerConnection implements Server {
         this.port = port;
         this.client = client;
 
-        System.out.println("Started connection");
-
         socket = new Socket(ip, port);
-
-        System.out.println("Opened socket");
 
         output = new ObjectOutputStream(socket.getOutputStream());
         output.flush();
 
-        System.out.println("Opened output");
-
         input = new ObjectInputStream(socket.getInputStream());
 
-        System.out.println("Opened input");
-
         start();
-
-        System.out.println("Started ");
     }
 
     public void start() {
@@ -89,16 +80,17 @@ public class RemoteServerConnection implements Server {
             client.receive_chunk(chunkData);
         }
 
-        else if (message instanceof ConnectMessage(int id)) {
+        else if (message instanceof ConnectMessage(UUID id)) {
             client.connect(id);
         }
 
         else if (message instanceof PlayerDataCorrectionMessage(PlayerData data)) {
             client.receive_player_data(data);
-            System.out.println("Corrected player data");
         }
 
-
+        else if (message instanceof DisconnectMessage) {
+            client.disconnect();
+        }
     }
 
     public synchronized void send(Object message) {
@@ -113,17 +105,17 @@ public class RemoteServerConnection implements Server {
     }
 
     @Override
-    public void receive_inputs(int client_id, PlayerInput input) {
+    public void receive_inputs(UUID client_id, PlayerInput input) {
         send(new PlayerInputMessage(client_id, input));
     }
 
     @Override
-    public void request_chunk(int client_id, Vector2i position) {
+    public void request_chunk(UUID client_id, Vector2i position) {
         send(new ChunkRequestMessage(new ChunkRequest(client_id, position)));
     }
 
     @Override
-    public void receive_player_data(int client_id, PlayerData data) {
+    public void receive_player_data(UUID client_id, PlayerData data) {
         send(new PlayerDataRequestMessage(new PlayerDataRequest(client_id, data)));
     }
 
@@ -131,6 +123,8 @@ public class RemoteServerConnection implements Server {
     public void stop() {
         try {
             socket.close();
+            output.close();
+            input.close();
         } catch (IOException ignored) {
         }
     }
