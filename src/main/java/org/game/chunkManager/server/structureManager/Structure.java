@@ -1,11 +1,12 @@
 package org.game.chunkManager.server.structureManager;
 
 import org.game.cell.CellID;
+import org.game.chunkManager.server.ServerChunk;
+import org.game.chunkManager.server.ServerChunkManager;
 import org.joml.Vector2i;
 import org.types.AABB;
 
-import java.util.HashMap;
-import java.util.List;
+import java.util.*;
 
 import static org.Constants.CHUNK_SIZE;
 
@@ -14,6 +15,9 @@ public abstract class Structure {
 
     protected HashMap<Vector2i, CellID> foreground_cell_map = new HashMap<>();
     protected HashMap<Vector2i, CellID> background_cell_map = new HashMap<>();
+
+    public boolean found_hanging_chunks = false;
+    private Set<Vector2i> hanging_chunks = new HashSet<>();
 
     public boolean in_front = true;
     public boolean can_overlap = true;
@@ -35,6 +39,42 @@ public abstract class Structure {
         return background_cell_map.get(new Vector2i(x, y));
     }
 
+    private void cell_in_no_chunk(ServerChunkManager chunk_manager, Vector2i local) {
+        int chunk_x = Math.floorDiv(local.x, CHUNK_SIZE);
+        int chunk_y = Math.floorDiv(local.y, CHUNK_SIZE);
+        Vector2i chunk_position = new Vector2i(chunk_x, chunk_y);
+
+        ServerChunk chunk = chunk_manager.get_chunk(chunk_position);
+        if (chunk == null) {
+            // Chunk doesn't exist, so it is hanging it's generation
+            hanging_chunks.add(chunk_position);
+        }
+    }
+
+    public void find_hanging_chunks(ServerChunkManager chunk_manager) {
+        for (Vector2i local : foreground_cell_map.keySet()) {
+            Vector2i world = new Vector2i(local).add(origin);
+
+            cell_in_no_chunk(chunk_manager, world);
+        }
+        for (Vector2i local : background_cell_map.keySet()) {
+            Vector2i world = new Vector2i(local).add(origin);
+
+            cell_in_no_chunk(chunk_manager, world);
+        }
+
+        found_hanging_chunks = true;
+    }
+
+    public boolean hanging(ServerChunkManager chunkManager) {
+        for (Vector2i pos : hanging_chunks) {
+            if (chunkManager.get_chunk(pos) == null) {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     public void generate_aabb() {
         int minX = Integer.MAX_VALUE, minY = Integer.MAX_VALUE;

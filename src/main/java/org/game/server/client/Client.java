@@ -16,6 +16,10 @@ import java.util.UUID;
 public class Client {
     private UUID id;
     private volatile boolean connected = false;
+
+    private volatile boolean should_destroy = false;
+    private volatile boolean should_disconnect = false;
+
     private volatile boolean destroyed = false;
     private boolean sent_message_to_ui = false; // render thread only
 
@@ -38,6 +42,15 @@ public class Client {
     // ---------------- Frame ----------------
 
     private void game_loop() {
+        if (should_destroy) {
+            // Only allow destroying on the main thread because opengl
+            destroy();
+        }
+        if (should_disconnect) {
+            // Only allow disconnecting on the main thread because opengl
+            disconnect();
+        }
+
         if (destroyed) return;
 
         try {
@@ -79,7 +92,7 @@ public class Client {
         connected = true;
     }
 
-    public void disconnect() {
+    private void disconnect() {
         if (!connected) return;
 
         connected = false;
@@ -87,7 +100,15 @@ public class Client {
         destroy();
     }
 
-    public void destroy() {
+    public void enqueue_destroy() {
+        should_destroy = true;
+    }
+    public void enqueue_disconnect() {
+        should_disconnect = true;
+    }
+
+
+    private void destroy() {
         if (destroyed) return;
 
         simulation.destroy();

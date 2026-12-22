@@ -1,5 +1,6 @@
 package org.game.server.server;
 
+import org.game.chunkManager.server.ChunkData;
 import org.game.chunkManager.server.ServerChunk;
 import org.game.chunkManager.server.ServerChunkManager;
 import org.game.chunkManager.server.structureManager.StructureManager;
@@ -19,13 +20,15 @@ import java.io.IOException;
 import java.util.HashMap;
 import java.util.Queue;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
 import static org.Constants.TICK_TIME;
 
 public class HostServer implements Server, Runnable {
-    private final HashMap<UUID, ServerClientConnection> clients = new HashMap<>();
+    private final ConcurrentHashMap<UUID, ServerClientConnection> clients = new ConcurrentHashMap<>();
     private final Queue<ServerClientConnection> pending_clients = new ConcurrentLinkedQueue<>();
+    private final Queue<UUID> pending_disconnects = new ConcurrentLinkedQueue<>();
 
     private ServerChunkManager chunk_manager;
     private ServerRequestManager request_manager;
@@ -58,14 +61,12 @@ public class HostServer implements Server, Runnable {
 
         server_thread = new Thread(this, "HostServer");
         server_thread.start();
-
-        structure_manager.generate_tree(new Vector2i());
     }
 
     // ---- Client connection ----
 
     public void disconnect_client(UUID id) {
-        clients.remove(id);
+        pending_disconnects.add(id);
     }
 
     public void connect_remote_client(RemoteClientConnection client_connection) {
@@ -77,20 +78,29 @@ public class HostServer implements Server, Runnable {
     }
 
     private void poll_pending_clients() {
-        ServerClientConnection client = pending_clients.poll();
-        if (client == null) return;
+        ServerClientConnection client;
 
-        client.connect(client.get_player().get_uuid());
-        client.get_player().set_validator(new PlayerValidator(new ServerTerrainView(chunk_manager)));
-        clients.put(client.get_player().get_uuid(), client);
+        while ((client = pending_clients.poll()) != null) {
+            client.connect(client.get_player().get_uuid());
+            client.get_player().set_validator(new PlayerValidator(new ServerTerrainView(chunk_manager)));
+            clients.put(client.get_player().get_uuid(), client);
+        }
+
+        UUID disconnect_uuid;
+
+        while ((disconnect_uuid = pending_disconnects.poll()) != null) {
+            clients.remove(disconnect_uuid);
+        }
     }
 
     private void poll_dirty_chunks() {
         ServerChunk chunk;
 
         while ((chunk = chunk_manager.poll_dirty_chunk()) != null) {
+            ChunkData encoded_chunk = chunk.encode();
+
             for (ServerClientConnection client : clients.values()) {
-                client.receive_chunk_update(chunk.encode());
+                client.receive_chunk_update(encoded_chunk);
             }
         }
     }

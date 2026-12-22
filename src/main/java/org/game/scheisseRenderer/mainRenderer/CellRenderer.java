@@ -19,7 +19,7 @@ public class CellRenderer {
     private Texture screen;
 
     // Toggle chunk border rendering
-    private boolean render_chunk_borders = true;
+    private boolean render_chunk_borders = false;
 
     public CellRenderer(Client client) {
         this.client = client;

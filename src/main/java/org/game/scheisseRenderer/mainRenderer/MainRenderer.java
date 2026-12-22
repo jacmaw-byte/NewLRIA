@@ -3,6 +3,7 @@ package org.game.scheisseRenderer.mainRenderer;
 import org.Constants;
 import org.game.Time;
 import org.game.input.Input;
+import org.game.scheisseRenderer.image.Sprite;
 import org.joml.Matrix3f;
 import org.lwjgl.glfw.*;
 import org.lwjgl.opengl.*;
@@ -70,6 +71,8 @@ public class MainRenderer {
 
         practical_screen = new PracticalScreen();
         lighting_handler = new LightingHandler();
+
+        Sprite.init_shader();
     }
 
     public void start_render_loop(){
@@ -107,7 +110,7 @@ public class MainRenderer {
 
         // Terminate the Server
         if (Main.client != null)
-            Main.client.disconnect();
+            Main.client.enqueue_disconnect();
     }
 
     public void quit_game() {

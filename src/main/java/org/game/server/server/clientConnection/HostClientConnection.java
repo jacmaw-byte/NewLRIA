@@ -33,7 +33,7 @@ public class HostClientConnection implements ServerClientConnection {
 
     @Override
     public void disconnect() {
-        client.destroy();
+        client.enqueue_destroy();
     }
 
     @Override

@@ -109,7 +109,6 @@ public class ClientPlayer {
         }
 
         camera.set_position(new Vector2f(position));
-        camera.set_chunks_in_view();
     }
 
     public PlayerData get_data() {

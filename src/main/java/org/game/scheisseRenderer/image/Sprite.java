@@ -37,7 +37,7 @@ public class Sprite {
     private int VAO;
     private int EBO;
 
-    private ShaderClass shader;
+    private static ShaderClass shader;
 
     public Sprite(Texture texture, Vector2f position, Vector2f size){
         transform = new Transform(position, size);
@@ -99,6 +99,10 @@ public class Sprite {
         texture = atlas.texture;
 
         generate_mesh(tex_coords);
+    }
+
+    public static void init_shader() {
+        shader = new ShaderClass("src/shaders/vert_sprite.glsl", "src/shaders/frag_sprite.glsl");
     }
 
     private void generate_mesh(Vector2f[] tex_coords){
@@ -163,8 +167,6 @@ public class Sprite {
             glBufferData(GL_ELEMENT_ARRAY_BUFFER, index_buffer, GL_STATIC_DRAW);
 
             glBindVertexArray(0);
-
-            shader = new ShaderClass("src/shaders/vert_sprite.glsl", "src/shaders/frag_sprite.glsl");
         }
     }
 

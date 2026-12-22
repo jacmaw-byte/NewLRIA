@@ -35,11 +35,11 @@ public class GrassItem implements Item {
 
     @Override
     public CellID get_id() {
-        return CellID.DIRT;
+        return CellID.GRASS;
     }
 
     @Override
     public String name() {
-        return "Dirt";
+        return "Grass";
     }
 }

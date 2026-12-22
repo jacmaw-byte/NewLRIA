@@ -38,15 +38,10 @@ public class StructureManager {
     }
 
     private boolean structure_stampable(Structure structure) {
-        for (Vector2i local : structure.foreground_cell_map.keySet()) {
-            if (chunk_manager.get_foreground_cell(new Vector2i(local).add(structure.get_origin())) == null)
-                return false;
+        if (!structure.found_hanging_chunks) {
+            structure.find_hanging_chunks(chunk_manager);
         }
-        for (Vector2i local : structure.background_cell_map.keySet()) {
-            if (chunk_manager.get_background_cell(new Vector2i(local).add(structure.get_origin())) == null)
-                return false;
-        }
-        return true;
+        return !structure.hanging(chunk_manager);
     }
 
     private void stamp_structure(Structure structure) {

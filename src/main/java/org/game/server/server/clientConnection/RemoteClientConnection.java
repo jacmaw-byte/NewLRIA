@@ -80,7 +80,7 @@ public class RemoteClientConnection implements ServerClientConnection {
     private void handleMessage(Object message) {
 
         if (message instanceof PlayerInputMessage input_message) {
-            set_last_received_input(input_message.input());
+            server.receive_inputs(player.get_uuid(), input_message.input());
         }
 
         else if (message instanceof ChunkRequestMessage(ChunkRequest request)) {

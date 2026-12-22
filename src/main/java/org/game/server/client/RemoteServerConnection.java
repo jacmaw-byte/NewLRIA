@@ -93,7 +93,7 @@ public class RemoteServerConnection implements Server {
         }
 
         else if (message instanceof DisconnectMessage) {
-            client.disconnect();
+            client.enqueue_disconnect();
         }
     }
 
@@ -126,6 +126,8 @@ public class RemoteServerConnection implements Server {
     @Override
     public void stop() {
         try {
+            client.enqueue_destroy();
+
             socket.close();
             output.close();
             input.close();

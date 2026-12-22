@@ -34,7 +34,7 @@ public class MainMenu extends GameMenu{
         assert Main.client != null;
 
         try{
-            Main.client.disconnect();
+            Main.client.enqueue_disconnect();
         } catch (Exception e) {
             e.printStackTrace();
         }

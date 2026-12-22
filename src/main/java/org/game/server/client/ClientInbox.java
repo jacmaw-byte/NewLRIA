@@ -62,12 +62,12 @@ class ClientInbox {
         }
     }
 
-    void deliver_chunk_updates(ClientChunkManager cm) {
+    void deliver_chunk_updates(ClientChunkManager chunk_manager) {
         var it = pending_updates.entrySet().iterator();
         while (it.hasNext()) {
-            var e = it.next();
+            var update = it.next();
             it.remove();
-            cm.update_chunk(e.getValue());
+            chunk_manager.update_chunk(update.getValue());
         }
     }
 
