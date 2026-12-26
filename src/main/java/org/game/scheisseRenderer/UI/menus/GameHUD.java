@@ -32,7 +32,7 @@ public class GameHUD extends GameMenu {
     public GameHUD(GameUI game_ui) {
         super(game_ui, MenuType.HUD, Layer.OVERLAY);
 
-        menu = new UI_Menu("HUD", new Vector2f(), false);
+        menu = new UI_Menu(new Vector2f(), false);
 
         fps_counter = add_label(FPS_PLACEHOLDER, new Vector2f(100, SCR_HEIGHT - 50), 30);
     }

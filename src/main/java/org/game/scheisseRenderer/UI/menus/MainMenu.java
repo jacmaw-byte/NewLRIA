@@ -17,7 +17,6 @@ public class MainMenu extends GameMenu {
 
         // Root sits at the screen centre, so button positions are offsets from it
         menu = new UI_Menu(
-                "main menu",
                 new Vector2f(Constants.SCR_WIDTH / 2f, Constants.SCR_HEIGHT / 2f),
                 false
         );

@@ -1,7 +1,6 @@
 package org.game.scheisseRenderer.UI.menus;
 
 import org.game.scheisseRenderer.UI.UI_Menu;
-import org.game.scheisseRenderer.UI.UI_TextInputField;
 import org.game.scheisseRenderer.UI.containers.OutputContainer;
 import org.game.scheisseRenderer.UI.containers.StringWrapper;
 import org.game.server.client.Client;
@@ -18,7 +17,7 @@ public class WorldCreatorMenu extends GameMenu {
     public WorldCreatorMenu(GameUI game_ui) {
         super(game_ui, MenuType.WORLD_CREATOR, Layer.SCREEN);
 
-        menu = new UI_Menu("world creator", new Vector2f(), false);
+        menu = new UI_Menu(new Vector2f(), false);
 
         float cx = SCR_WIDTH / 2f;
 

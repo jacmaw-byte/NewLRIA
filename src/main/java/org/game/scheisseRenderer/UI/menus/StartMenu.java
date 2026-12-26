@@ -13,7 +13,7 @@ public class StartMenu extends GameMenu {
     public StartMenu(GameUI game_ui) {
         super(game_ui, MenuType.START, Layer.SCREEN);
 
-        menu = new UI_Menu("start", new Vector2f(), false);
+        menu = new UI_Menu(new Vector2f(), false);
 
         float top = SCR_HEIGHT / 2f + 25f;
 

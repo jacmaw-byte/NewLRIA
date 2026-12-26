@@ -8,7 +8,6 @@ import org.game.server.client.Client;
 import org.game.server.client.RemoteServerConnection;
 import org.joml.Vector2f;
 import org.main.Main;
-import org.types.Pair;
 
 import java.io.IOException;
 
@@ -18,7 +17,7 @@ public class ServerSelectorMenu extends GameMenu {
     public ServerSelectorMenu(GameUI game_ui) {
         super(game_ui, MenuType.SERVER_SELECTOR, Layer.MODAL);
 
-        menu = new UI_Menu("Server Selector", new Vector2f(), false);
+        menu = new UI_Menu(new Vector2f(), false);
 
         float cx = (float) Constants.SCR_WIDTH / 2;
 

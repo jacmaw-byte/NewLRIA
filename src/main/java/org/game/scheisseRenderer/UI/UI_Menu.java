@@ -8,7 +8,7 @@ public class UI_Menu {
     private boolean active;
     private UI_Node root_node;
 
-    public UI_Menu(String name, Vector2f position, boolean active) {
+    public UI_Menu(Vector2f position, boolean active) {
         this.active = active;
         root_node = new UI_Node(position);
     }
