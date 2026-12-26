@@ -70,6 +70,10 @@ public class UI_Menu {
         return null;
     }
 
+    public void remove_element(UI_Element element) {
+        root_node.remove_child(element);
+    }
+
     public <T extends UI_Element> T get_element(String name, Class<T> type) {
         return root_node.get_child(name, type);
     }

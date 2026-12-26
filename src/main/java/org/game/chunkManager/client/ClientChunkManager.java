@@ -51,21 +51,12 @@ public class ClientChunkManager {
         chunk_map.remove(position);
     }
 
+
     public void unload_chunks() {
-        for(Vector2i position : chunk_map.keySet()){
-            Vector2f camera_position = client.get_player().get_camera().get_position();
+        Vector2i centre = client.get_player().get_camera().get_chunk_position();
 
-            float direction_from_player_x = position.x - camera_position.x;
-            float direction_from_player_y = position.y - camera_position.y;
-
-            /* Use UNLOAD_DISTANCE_SQUARED because a^2 + b^2 = c^2.
-               So by squaring unload distance, we save a square root operation */
-
-            if (Math.abs(direction_from_player_x * direction_from_player_x
-                    + direction_from_player_y * direction_from_player_y) >= UNLOAD_DISTANCE_SQUARED) {
-                unload_chunk(position);
-            }
-        }
+        chunk_map.keySet().removeIf(position ->
+                Math.max(Math.abs(position.x - centre.x), Math.abs(position.y - centre.y)) > UNLOAD_DISTANCE);
     }
 
     public void send_requests() {

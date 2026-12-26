@@ -46,7 +46,7 @@ class ClientRenderer {
             other_player_renderer.draw();
 
             main.get_screen().draw(main.get_lighting_handler());
-            Main.ui.get_ui().draw_ui();
+            Main.ui.draw();
         } finally {
             player.get_camera().clear_chunks_in_view();
         }

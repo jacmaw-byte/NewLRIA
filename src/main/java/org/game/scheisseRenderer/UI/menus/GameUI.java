@@ -106,6 +106,10 @@ public class GameUI {
         }
     }
 
+    public void upon_client_disconnection(Client client) {
+        for (GameMenu menu : menus.values()) menu.upon_client_disconnection(client);
+    }
+
     public UI get_ui() { return ui; }
     public MenuType get_current() { return stack.isEmpty() ? null : top().get_type(); }
     public boolean is_open(MenuType type) { return stack.contains(menus.get(type)); }
@@ -160,5 +164,20 @@ public class GameUI {
             if (stack.get(i).get_layer() != GameMenu.Layer.OVERLAY) return i;
         }
         return 0;
+    }
+
+    public boolean is_top(GameMenu menu) {
+        return !stack.isEmpty() && top() == menu;
+    }
+
+    public boolean is_visible(GameMenu menu) {
+        int index = stack.indexOf(menu);
+        return index >= 0 && index >= first_visible();
+    }
+
+    /** True if nothing modal or fullscreen sits above this menu, so clicks and keys should reach it. */
+    public boolean is_interactive(GameMenu menu) {
+        int index = stack.indexOf(menu);
+        return index >= 0 && index >= first_interactive();
     }
 }

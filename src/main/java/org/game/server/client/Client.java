@@ -107,6 +107,8 @@ public class Client {
     private void disconnect() {
         if (!connected) return;
 
+        Main.ui.upon_client_disconnection(this);
+
         connected = false;
         server.stop();
         destroy();

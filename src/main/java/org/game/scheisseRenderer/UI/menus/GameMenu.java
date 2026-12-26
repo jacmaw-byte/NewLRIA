@@ -1,5 +1,8 @@
 package org.game.scheisseRenderer.UI.menus;
 
+import org.game.input.Input;
+import org.game.input.InputCallback;
+import org.game.input.InputCondition;
 import org.game.player.common.inventory.Inventory;
 import org.game.scheisseRenderer.UI.*;
 import org.game.scheisseRenderer.UI.containers.OutputContainer;
@@ -125,6 +128,23 @@ public abstract class GameMenu {
         return add(new UI_Node("group", position));
     }
 
+    protected void remove(UI_Element element) {
+        if (element != null) menu.remove_element(element);
+    }
+
+    // Checks
+
+    protected boolean is_on_top()      { return game_ui.is_top(this); }
+    protected boolean is_visible()     { return game_ui.is_visible(this); }
+    protected boolean is_interactive() { return game_ui.is_interactive(this); }
+
+    // Input
+
+    // Only allows inputs if it is interactive
+    protected void add_key_input(int key_code, InputCondition condition, InputCallback callback) {
+        Input.add_to_input_map(key_code, condition, () -> { if(is_interactive()) callback.callback(); });
+    }
+
     // ---- Lifecycle ----
 
     public void awake() {}
@@ -134,6 +154,7 @@ public abstract class GameMenu {
     public void on_covered() {}      // another menu was opened on top of this one
     public void on_uncovered() {}    // the menu on top of this one closed
     public void upon_client_connection(Client client) {}
+    public void upon_client_disconnection(Client client) {}
 
     public void on_back_pressed() { game_ui.back(); }
 

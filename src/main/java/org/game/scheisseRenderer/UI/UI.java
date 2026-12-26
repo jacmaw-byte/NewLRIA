@@ -23,12 +23,6 @@ public class UI {
         ui_atlas.upload_to_opengl();
     }
 
-    public void draw_ui() {
-        for (UI_Menu menu : menus.values()){
-            if (menu.is_active()) menu.draw();
-        }
-    }
-
     private UI_Element find_hovered_element() {
         for (UI_Menu menu : menus.values()) {
             if (!menu.is_active()) continue;

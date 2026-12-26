@@ -65,6 +65,10 @@ public abstract class UI_Element{
         element.set_parent(this);
     }
 
+    public void remove_child(UI_Element element) {
+        if (children.remove(element)) element.set_parent(null);
+    }
+
     public Vector2f get_relative_position() { return position; }
     public Vector2f get_dimensions() { return dimensions; }
     public List<UI_Element> get_children() {
