@@ -7,21 +7,18 @@ import org.joml.Vector2i;
 
 public class UI_Button extends UI_Element {
     private ButtonCallback callback;
-    private String text;
     // Child references
     private UI_TextLabel text_label;
     private UI_Image image;
 
-    public UI_Button(String name, Vector2f position, Vector2f size, String text, ButtonCallback callback){
+    public UI_Button(Vector2f position, Vector2f size, String text, ButtonCallback callback){
         set_position(position);
         this.dimensions = size;
         this.callback = callback;
-        this.text = text;
-        this.name = name;
 
-        image = new UI_Image("sprite", new Vector2f(), size, UI.ui_atlas, new Vector2i(2, 0));
+        image = new UI_Image(new Vector2f(), size, UI.ui_atlas, new Vector2i(2, 0));
 
-        text_label = new UI_TextLabel("label", new Vector2f(), (int)size.y, text);
+        text_label = new UI_TextLabel(new Vector2f(), (int)size.y, text);
 
         text_label.centralise(dimensions);
         

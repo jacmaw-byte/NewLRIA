@@ -20,7 +20,6 @@ public class UI_TextInputField<T extends OutputTypes> extends UI_Element {
     private boolean selected;
 
     public UI_TextInputField(
-            String name,
             Vector2f position,
             Vector2f dimensions,
             String starting_text,
@@ -29,11 +28,9 @@ public class UI_TextInputField<T extends OutputTypes> extends UI_Element {
     ){
         set_position(position);
         this.dimensions = dimensions;
-        this.name = name;
         this.padding = padding;
 
         background = new UI_Image(
-                "sprite",
                 new Vector2f(),
                 dimensions,
                 UI.ui_atlas,
@@ -41,7 +38,6 @@ public class UI_TextInputField<T extends OutputTypes> extends UI_Element {
         );
 
         text_cursor = new UI_Square(
-                "cursor",
                 new Vector2f(0, 5),
                 new Vector2f(10, dimensions.y - 10),
                 new ColourA(255, 255, 255, 255)
@@ -55,7 +51,6 @@ public class UI_TextInputField<T extends OutputTypes> extends UI_Element {
         int font_height = (int)dimensions.y;
 
         text = new UI_TextLabel(
-                "input label",
                 new Vector2f(0, dimensions.y / 4),
                 font_height,
                 starting_text

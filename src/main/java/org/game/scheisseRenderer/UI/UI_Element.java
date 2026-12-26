@@ -10,20 +10,14 @@ public abstract class UI_Element{
     // Position is private so it is only accessed by a function that will get the world position
     private Vector2f position;
     private boolean enabled = true;
-    protected String name;
     protected Vector2f dimensions;
 
     private List<UI_Element> children = new ArrayList<>();
     protected UI_Element parent;
 
-    public void draw() {
-
-    }
-
-    public void update() {
-
-    }
-
+    public void draw()   {}
+    public void update() {}
+    
     public boolean clickable() { return false; }
 
     public Vector2f get_screen_position() {
@@ -50,16 +44,6 @@ public abstract class UI_Element{
                 mouse_position.y <= screen_position.y + dimensions.y;
     }
 
-    public <T extends UI_Element> T get_child(String name, Class<T> type) {
-        for (UI_Element child : children) {
-            if (child.getClass() == type && Objects.equals(child.get_name(), name)){
-                return type.cast(child);
-            }
-        }
-
-        return null;
-    }
-
     public void add_child(UI_Element element) {
         children.add(element);
         element.set_parent(this);
@@ -82,6 +66,4 @@ public abstract class UI_Element{
     public boolean get_active() { return enabled; }
 
     public boolean is_hovering() { return this == UI.hovered_element; }
-
-    public String get_name() { return name; }
 }

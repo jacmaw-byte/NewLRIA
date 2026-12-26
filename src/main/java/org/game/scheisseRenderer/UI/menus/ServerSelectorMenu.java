@@ -23,7 +23,7 @@ public class ServerSelectorMenu extends GameMenu {
         float cx = (float) Constants.SCR_WIDTH / 2;
 
         UI_TextLabel ip_address_label = new UI_TextLabel(
-                "ip address label", new Vector2f(cx - 50, 517.5f), 32, "ip:");
+                new Vector2f(cx - 50, 517.5f), 32, "ip:");
 
         add_button(
                 "Join Server",
@@ -32,9 +32,9 @@ public class ServerSelectorMenu extends GameMenu {
                 this::join_server
         );
 
-        ip_container = add_text_input(
+        ip_container = add_text_input_centre_x(
                 "",
-                new Vector2f(cx, 500f),
+                500f,
                 new Vector2f(400f, 50f),
                 3,
                 StringWrapper::from_string

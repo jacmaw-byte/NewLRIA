@@ -34,13 +34,12 @@ public class UI_Inventory extends UI_Element {
     private Item item_dragging;
     private Vector2i item_dragging_position = new Vector2i();
 
-    public UI_Inventory(String name, Inventory inventory, Vector2f position, int slot_size) {
-        this(name, inventory, position, slot_size, GridPlacement.ABOVE);
+    public UI_Inventory(Inventory inventory, Vector2f position, int slot_size) {
+        this(inventory, position, slot_size, GridPlacement.ABOVE);
     }
 
-    public UI_Inventory(String name, Inventory inventory, Vector2f position, int slot_size,
+    public UI_Inventory(Inventory inventory, Vector2f position, int slot_size,
                         GridPlacement grid_placement) {
-        this.name = name;
         this.inventory = inventory;
         this.slot_size = slot_size;
         this.grid_placement = grid_placement;

@@ -1,20 +1,16 @@
 package org.game.scheisseRenderer.UI;
 
-import org.game.scheisseRenderer.image.SpriteAtlas;
 import org.joml.Vector2f;
 
-import java.text.DecimalFormat;
 import java.util.List;
 
 public class UI_Menu {
     private boolean active;
-    private String name;
     private UI_Node root_node;
 
     public UI_Menu(String name, Vector2f position, boolean active) {
-        this.name = name;
         this.active = active;
-        root_node = new UI_Node("root", position);
+        root_node = new UI_Node(position);
     }
 
     private static void draw_element(UI_Element element) {
@@ -74,15 +70,10 @@ public class UI_Menu {
         root_node.remove_child(element);
     }
 
-    public <T extends UI_Element> T get_element(String name, Class<T> type) {
-        return root_node.get_child(name, type);
-    }
-
     public void set_active(boolean active) { this.active = active; }
     public boolean is_active() { return active; }
     public UI_Node get_root_node() { return root_node; }
     public void add_element(UI_Element element){
         root_node.add_child(element);
     }
-    public String get_name() { return name; }
 }
