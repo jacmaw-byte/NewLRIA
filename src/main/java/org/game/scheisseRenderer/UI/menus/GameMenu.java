@@ -50,7 +50,7 @@ public abstract class GameMenu {
     // ---- Buttons ----
 
     protected UI_Button add_button(String text, Vector2f position, Vector2f dimensions, ButtonCallback callback) {
-        return add(new UI_Button(text, position, dimensions, text, callback));
+        return add(new UI_Button(position, dimensions, text, callback));
     }
 
     protected UI_Button add_button_centre_x(String text, float y, Vector2f dimensions, ButtonCallback callback) {
@@ -68,12 +68,12 @@ public abstract class GameMenu {
     // ---- Text labels ----
 
     protected UI_TextLabel add_label(String text, Vector2f position, int font_size) {
-        return add(new UI_TextLabel(text, position, font_size, text));
+        return add(new UI_TextLabel(position, font_size, text));
     }
 
     /** The label's width depends on its text, so this measures it first. */
     protected UI_TextLabel add_label_centre_x(String text, float y, int font_size) {
-        UI_TextLabel label = new UI_TextLabel(text, new Vector2f(), font_size, text);
+        UI_TextLabel label = new UI_TextLabel(new Vector2f(), font_size, text);
         label.set_position(centre_x(label.get_dimensions().x), y);
         return add(label);
     }
@@ -86,7 +86,7 @@ public abstract class GameMenu {
 
         OutputContainer<T> container = new OutputContainer<>(converter);
         UI_TextInputField<T> input_field =
-                new UI_TextInputField<>("text_input", position, dimensions, starting_text, container, padding);
+                new UI_TextInputField<>(position, dimensions, starting_text, container, padding);
 
         return new Pair<>(add(input_field), container);
     }
@@ -101,15 +101,15 @@ public abstract class GameMenu {
     // ---- Images and shapes ----
 
     protected UI_Image add_image(String path, Vector2f position, Vector2f dimensions) {
-        return add(new UI_Image("image", path, position, dimensions));
+        return add(new UI_Image(path, position, dimensions));
     }
 
     protected UI_Image add_image(SpriteAtlas atlas, Vector2i atlas_position, Vector2f position, Vector2f dimensions) {
-        return add(new UI_Image("image", position, dimensions, atlas, atlas_position));
+        return add(new UI_Image(position, dimensions, atlas, atlas_position));
     }
 
     protected UI_Square add_square(Vector2f position, Vector2f dimensions, ColourA colour) {
-        return add(new UI_Square("square", position, dimensions, colour));
+        return add(new UI_Square(position, dimensions, colour));
     }
 
     /** A square covering the whole screen, drawn behind anything added after it. */
@@ -120,12 +120,12 @@ public abstract class GameMenu {
     // ---- Game widgets and grouping ----
 
     protected UI_Inventory add_inventory(Inventory inventory, Vector2f position, int slot_size) {
-        return add(new UI_Inventory("inventory", inventory, position, slot_size));
+        return add(new UI_Inventory(inventory, position, slot_size));
     }
 
     /** An empty parent element, useful for moving or hiding a group of elements together. */
     protected UI_Node add_group(Vector2f position) {
-        return add(new UI_Node("group", position));
+        return add(new UI_Node(position));
     }
 
     protected void remove(UI_Element element) {

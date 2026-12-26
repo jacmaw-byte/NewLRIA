@@ -8,9 +8,8 @@ import org.types.ColourA;
 public class UI_Square extends UI_Element {
     private Sprite sprite;
 
-    public UI_Square(String name, Vector2f position, Vector2f dimensions, ColourA colour) {
+    public UI_Square(Vector2f position, Vector2f dimensions, ColourA colour) {
         set_position(position);
-        this.name = name;
         this.dimensions = dimensions;
 
         Texture texture = new Texture(1, 1, 3);

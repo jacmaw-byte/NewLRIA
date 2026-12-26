@@ -11,11 +11,10 @@ public class UI_TextLabel extends UI_Element{
     private int padding;
     private int font_size;
 
-    public UI_TextLabel(String name, Vector2f position, int font_size, String text) {
+    public UI_TextLabel(Vector2f position, int font_size, String text) {
         set_position(position);
         this.text = text;
         this.font_size = font_size;
-        this.name = name;
 
         text_renderer = new TextRenderer(UI_Config.FONT_PATH, font_size);
     }

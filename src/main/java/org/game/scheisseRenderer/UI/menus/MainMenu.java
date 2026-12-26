@@ -28,7 +28,6 @@ public class MainMenu extends GameMenu {
 
     private void add_menu_button(String name, String text, int row, ButtonCallback callback) {
         add(new UI_Button(
-                name,
                 new Vector2f(-BUTTON_SIZE.x / 2f, BUTTON_SIZE.y / 2f - row * BUTTON_SPACING),
                 new Vector2f(BUTTON_SIZE),
                 text,
