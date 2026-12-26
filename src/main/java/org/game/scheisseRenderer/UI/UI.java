@@ -7,6 +7,7 @@ import org.game.scheisseRenderer.image.SpriteAtlas;
 import org.joml.Vector2i;
 
 import java.util.HashMap;
+import java.util.List;
 
 public class UI {
     private HashMap<String, UI_Menu> menus;
@@ -41,21 +42,21 @@ public class UI {
         return null;
     }
 
-    public void update_ui() {
-        hovered_element = find_hovered_element();
+    public void draw_menus(List<UI_Menu> bottom_first) {
+        for (UI_Menu menu : bottom_first) menu.draw();
+    }
 
-        if (hovered_element instanceof UI_TextInputField<?>) {
-            Input.set_cursor(Input.ibeam_cursor);
-        }
-        else {
-            Input.set_cursor(Input.arrow_cursor);
+    public void update_ui(List<UI_Menu> top_first) {
+        hovered_element = null;
+        for (UI_Menu menu : top_first) {            // topmost menu wins
+            hovered_element = menu.find_hovered_element();
+            if (hovered_element != null) break;
         }
 
-        for (UI_Menu menu : menus.values()) {
-            if (!menu.is_active()) continue;
+        Input.set_cursor(hovered_element instanceof UI_TextInputField<?>
+                ? Input.ibeam_cursor : Input.arrow_cursor);
 
-            menu.update();
-        }
+        for (UI_Menu menu : top_first) menu.update();
     }
 
     public UI_Menu get_menu(String name) { return menus.get(name); }

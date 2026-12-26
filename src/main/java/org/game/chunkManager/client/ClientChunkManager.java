@@ -3,12 +3,14 @@ package org.game.chunkManager.client;
 import org.game.cell.Cell;
 import org.game.chunkManager.server.ChunkData;
 import org.game.server.client.Client;
+import org.joml.Vector2f;
 import org.joml.Vector2i;
 
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Queue;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
 import static org.Constants.CHUNK_SIZE;
@@ -18,16 +20,18 @@ public class ClientChunkManager {
 
     private int chunks_processed_this_frame = 0;
     private static final int CHUNK_THROTTLE = 4;
+    private static final int UNLOAD_DISTANCE = 2;
+    private static final int UNLOAD_DISTANCE_SQUARED = UNLOAD_DISTANCE * UNLOAD_DISTANCE;
+
     // This is so that chunks are only requested per tick
     private final Queue<Vector2i> queued_requests = new ConcurrentLinkedQueue<>();
     private final Set<Vector2i> requested = new HashSet<>();
 
-    private HashMap<Vector2i, ClientChunk> chunk_map = new HashMap<>();
+    private ConcurrentHashMap<Vector2i, ClientChunk> chunk_map = new ConcurrentHashMap<>();
 
     public ClientChunkManager(Client client){
         this.client = client;
     }
-
 
     public ClientChunk request_chunk(Vector2i position){
         ClientChunk existing = chunk_map.get(position);
@@ -43,8 +47,25 @@ public class ClientChunkManager {
         return chunks_processed_this_frame < CHUNK_THROTTLE;
     }
 
-    public void get_buffer_chunks() {
+    public void unload_chunk(Vector2i position){
+        chunk_map.remove(position);
+    }
 
+    public void unload_chunks() {
+        for(Vector2i position : chunk_map.keySet()){
+            Vector2f camera_position = client.get_player().get_camera().get_position();
+
+            float direction_from_player_x = position.x - camera_position.x;
+            float direction_from_player_y = position.y - camera_position.y;
+
+            /* Use UNLOAD_DISTANCE_SQUARED because a^2 + b^2 = c^2.
+               So by squaring unload distance, we save a square root operation */
+
+            if (Math.abs(direction_from_player_x * direction_from_player_x
+                    + direction_from_player_y * direction_from_player_y) >= UNLOAD_DISTANCE_SQUARED) {
+                unload_chunk(position);
+            }
+        }
     }
 
     public void send_requests() {

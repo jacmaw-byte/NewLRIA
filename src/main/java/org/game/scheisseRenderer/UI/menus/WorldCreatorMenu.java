@@ -1,7 +1,7 @@
 package org.game.scheisseRenderer.UI.menus;
 
-import org.Constants;
-import org.game.scheisseRenderer.UI.*;
+import org.game.scheisseRenderer.UI.UI_Menu;
+import org.game.scheisseRenderer.UI.UI_TextInputField;
 import org.game.scheisseRenderer.UI.containers.OutputContainer;
 import org.game.scheisseRenderer.UI.containers.StringWrapper;
 import org.game.server.client.Client;
@@ -9,48 +9,32 @@ import org.game.server.server.HostServer;
 import org.joml.Vector2f;
 import org.main.Main;
 
+import static org.Constants.SCR_WIDTH;
+
 public class WorldCreatorMenu extends GameMenu {
-    private final OutputContainer<StringWrapper> seed_text_container;
+    private final OutputContainer<StringWrapper> seed_container;
     private final OutputContainer<StringWrapper> world_name_container;
 
     public WorldCreatorMenu(GameUI game_ui) {
-        super(game_ui);
+        super(game_ui, MenuType.WORLD_CREATOR, Layer.SCREEN);
 
         menu = new UI_Menu("world creator", new Vector2f(), false);
 
-        float cx = (float) Constants.SCR_WIDTH / 2;
+        float cx = SCR_WIDTH / 2f;
 
-        UI_Button create_world_button = new UI_Button(
-                "create",
-                new Vector2f(cx - 150, 100f),
-                new Vector2f(300f, 50f),
-                "Create World",
-                this::create_world
-        );
+        add_label("Seed:", new Vector2f(cx - 150, 517.5f), 32);
 
-        UI_TextLabel seed_text_label = new UI_TextLabel(
-                "seed", new Vector2f(cx - 150, 517.5f), 32, "Seed:");
+        seed_container = add_text_input_centre_x("", 500, new Vector2f(400f, 50f),
+                3, StringWrapper::from_string).get_second();
 
-        seed_text_container = new OutputContainer<>(StringWrapper::from_string);
-        UI_TextInputField<StringWrapper> seed_text_field = new UI_TextInputField<>(
-                "seed", new Vector2f(cx, 500f), new Vector2f(400f, 50f),
-                "", seed_text_container, 3);
+        world_name_container = add_text_input_centre_x("New World", 560, new Vector2f(400f, 50f),
+                3, StringWrapper::from_string).get_second();
 
-        world_name_container = new OutputContainer<>(StringWrapper::from_string);
-        UI_TextInputField<StringWrapper> world_name_text_field = new UI_TextInputField<>(
-                "world name", new Vector2f(cx, 560f), new Vector2f(400f, 50f),
-                "New World", world_name_container, 10);
-
-        menu.add_element(create_world_button);
-        menu.add_element(seed_text_field);
-        menu.add_element(world_name_text_field);
-        menu.add_element(seed_text_label);
-
-        game_ui.get_ui().add_menu(menu);
+        add_button_centre_x("Create World", 100f, new Vector2f(300f, 50f), this::create_world);
     }
 
     private void create_world() {
-        String seed = seed_text_container.get_data().get_value();
+        String seed = seed_container.get_data().get_value();
 
         HostServer server = new HostServer(seed);
         server.start();

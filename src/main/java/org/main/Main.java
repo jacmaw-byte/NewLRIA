@@ -33,6 +33,6 @@ public class Main {
 
     public static void ui_render_loop() {
         ui.update();
-        ui.get_ui().draw_ui();
+        ui.draw();
     }
 }

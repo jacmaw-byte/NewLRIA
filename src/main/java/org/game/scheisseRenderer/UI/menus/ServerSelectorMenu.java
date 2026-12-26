@@ -8,6 +8,7 @@ import org.game.server.client.Client;
 import org.game.server.client.RemoteServerConnection;
 import org.joml.Vector2f;
 import org.main.Main;
+import org.types.Pair;
 
 import java.io.IOException;
 
@@ -15,7 +16,7 @@ public class ServerSelectorMenu extends GameMenu {
     private final OutputContainer<StringWrapper> ip_container;
 
     public ServerSelectorMenu(GameUI game_ui) {
-        super(game_ui);
+        super(game_ui, MenuType.SERVER_SELECTOR, Layer.MODAL);
 
         menu = new UI_Menu("Server Selector", new Vector2f(), false);
 
@@ -24,22 +25,23 @@ public class ServerSelectorMenu extends GameMenu {
         UI_TextLabel ip_address_label = new UI_TextLabel(
                 "ip address label", new Vector2f(cx - 50, 517.5f), 32, "ip:");
 
-        UI_Button join_server_button = new UI_Button(
-                "join server",
+        add_button(
+                "Join Server",
                 new Vector2f(cx - 150, 100f),
                 new Vector2f(300f, 50f),
-                "Join Server",
                 this::join_server
         );
 
-        ip_container = new OutputContainer<>(StringWrapper::from_string);
-        UI_TextInputField<StringWrapper> ip_input_field = new UI_TextInputField<>(
-                "ip address", new Vector2f(cx, 500f), new Vector2f(400f, 50f),
-                "", ip_container, 3);
+        ip_container = add_text_input(
+                "",
+                new Vector2f(cx, 500f),
+                new Vector2f(400f, 50f),
+                3,
+                StringWrapper::from_string
+        ).get_second();
+
 
         menu.add_element(ip_address_label);
-        menu.add_element(join_server_button);
-        menu.add_element(ip_input_field);
 
         game_ui.get_ui().add_menu(menu);
     }

@@ -72,7 +72,7 @@ public class RemoteServerConnection implements Server {
             client.server_tick();
         }
 
-        else if (message instanceof OtherPlayersMessage(ArrayList<MultiplayerPlayer> players)) {
+        if (message instanceof OtherPlayersMessage(ArrayList<MultiplayerPlayer> players)) {
             client.receive_players(players);
         }
 

@@ -1,34 +1,30 @@
 package org.game.scheisseRenderer.UI.menus;
 
-import org.Constants;
-import org.game.scheisseRenderer.UI.UI_Button;
-import org.game.scheisseRenderer.UI.UI_Menu;
 import org.game.scheisseRenderer.mainRenderer.MainRenderer;
 import org.joml.Vector2f;
+import org.game.scheisseRenderer.UI.UI_Menu;
+
+import static org.Constants.SCR_HEIGHT;
 
 public class StartMenu extends GameMenu {
 
+    private static final float BUTTON_SPACING = 55f;
+
     public StartMenu(GameUI game_ui) {
-        super(game_ui);
+        super(game_ui, MenuType.START, Layer.SCREEN);
 
-        menu = new UI_Menu("start", new Vector2f(), true);
+        menu = new UI_Menu("start", new Vector2f(), false);
 
-        float x = (float) Constants.SCR_WIDTH / 2 - 150;
-        float y = (float) Constants.SCR_HEIGHT / 2;
+        float top = SCR_HEIGHT / 2f + 25f;
 
-        menu.add_element(new UI_Button("singleplayer", new Vector2f(x, y + 25),
-                new Vector2f(300f, 50f), "Singleplayer",
-                () -> game_ui.open(MenuType.WORLD_SELECTOR)));
+        add_button_centre_x("Singleplayer", top,                      button_size(), () -> game_ui.open(MenuType.WORLD_SELECTOR));
+        add_button_centre_x("Multiplayer",  top - BUTTON_SPACING,     button_size(), () -> game_ui.open(MenuType.SERVER_SELECTOR));
+        add_button_centre_x("Quit Game",    top - 2 * BUTTON_SPACING, button_size(), () -> MainRenderer.get_instance().quit_game());
+    }
 
-        menu.add_element(new UI_Button("multiplayer", new Vector2f(x, y - 30),
-                new Vector2f(300f, 50f), "Multiplayer",
-                () -> game_ui.open(MenuType.SERVER_SELECTOR)));
-
-        menu.add_element(new UI_Button("quit", new Vector2f(x, y - 85),
-                new Vector2f(300f, 50f), "Quit Game",
-                () -> MainRenderer.get_instance().quit_game()));
-
-        game_ui.get_ui().add_menu(menu);
+    // Each button gets its own vector because UI_Button keeps the one it is given
+    private static Vector2f button_size() {
+        return new Vector2f(300f, 50f);
     }
 
     @Override

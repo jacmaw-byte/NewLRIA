@@ -27,7 +27,7 @@ public class GameHUD extends GameMenu {
     private ClientPlayer player;
 
     public GameHUD(GameUI game_ui) {
-        super(game_ui);
+        super(game_ui, MenuType.HUD, Layer.OVERLAY);
 
         menu = new UI_Menu("HUD", new Vector2f(), false);
         fps_counter = new UI_TextLabel(

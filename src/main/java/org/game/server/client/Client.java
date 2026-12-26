@@ -1,5 +1,6 @@
 package org.game.server.client;
 
+import org.game.Time;
 import org.game.chunkManager.client.ClientChunkManager;
 import org.game.chunkManager.server.ChunkData;
 import org.game.player.client.ClientPlayer;
@@ -12,6 +13,8 @@ import org.main.Main;
 
 import java.util.ArrayList;
 import java.util.UUID;
+
+import static org.Constants.TICK_TIME;
 
 public class Client {
     private UUID id;
@@ -30,6 +33,8 @@ public class Client {
     private final RemotePlayers remote_players = new RemotePlayers();
     private final ClientSimulation simulation;
     private final ClientRenderer renderer;
+
+    private double accumulator = 0;
 
     public Client(Server server) {
         this.server = server;
@@ -52,6 +57,13 @@ public class Client {
         }
 
         if (destroyed) return;
+
+        accumulator += Math.min(Time.delta_time, 0.25);
+
+        while (accumulator >= TICK_TIME) {
+            client_tick();
+            accumulator -= TICK_TIME;
+        }
 
         try {
             chunk_manager.reset_chunk_throttle();
@@ -127,6 +139,10 @@ public class Client {
     public void server_tick() {
         server.receive_player_data(id, simulation.get_player().get_data());
         chunk_manager.send_requests();
+    }
+
+    public void client_tick() {
+        chunk_manager.unload_chunks();
     }
 
     public void receive_chunk(ChunkData chunk) { inbox.receive_chunk(chunk); }

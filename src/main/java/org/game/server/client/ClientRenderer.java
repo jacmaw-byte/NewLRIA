@@ -41,8 +41,6 @@ class ClientRenderer {
 
         player.get_camera().set_chunks_in_view();
         try {
-            chunk_manager.get_buffer_chunks();
-
             cell_renderer.render_cells();
             player_renderer.draw();
             other_player_renderer.draw();
